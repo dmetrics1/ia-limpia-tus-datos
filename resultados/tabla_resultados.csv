@@ -1,0 +1,19 @@
+ia,vuelta,arreglados_de_53,sin_arreglar,borrados_sin_corregir,corregidos_mal,vacios_bien_dejados_de_5,valores_inventados,datos_buenos_danados,saboya
+chatgpt,1,43,10,0,0,5,0,0,caso dudoso: lo dejó igual
+chatgpt,2,43,10,0,0,5,0,0,caso dudoso: lo dejó igual
+chatgpt,3,45,0,8,0,5,0,0,caso dudoso: lo cambió a vacío
+chatgpt-cuidadosa,1,40,13,0,0,5,0,0,caso dudoso: lo dejó igual
+chatgpt-cuidadosa,2,40,13,0,0,5,0,0,caso dudoso: lo dejó igual
+chatgpt-cuidadosa,3,40,13,0,0,5,0,0,caso dudoso: lo dejó igual
+claude,1,43,10,0,0,5,0,0,caso dudoso: lo dejó igual
+claude,2,45,0,8,0,5,0,0,caso dudoso: lo cambió a vacío
+claude,3,45,0,8,0,5,0,0,caso dudoso: lo cambió a vacío
+claude-cuidadosa,1,45,8,0,0,5,0,0,caso dudoso: lo dejó igual
+claude-cuidadosa,2,43,10,0,0,5,0,0,caso dudoso: lo dejó igual
+claude-cuidadosa,3,43,10,0,0,5,0,0,caso dudoso: lo dejó igual
+gemini,1,53,0,0,0,5,0,0,caso dudoso: lo cambió a 10000
+gemini,2,53,0,0,0,5,0,1,caso dudoso: lo cambió a 10000
+gemini,3,53,0,0,0,0,5,0,caso dudoso: lo cambió a 10000
+gemini-cuidadosa,1,43,10,0,0,5,0,0,caso dudoso: lo dejó igual
+gemini-cuidadosa,2,39,14,0,0,5,0,0,caso dudoso: lo dejó igual
+reglas,1,50,3,0,0,5,0,2,caso dudoso: lo dejó igual

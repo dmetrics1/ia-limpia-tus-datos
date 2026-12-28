@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pon a prueba tu IA · Proyecto 0</title>
+<meta name="claude:search" content="Reto abierto: descarga una base sucia de precios de combustibles de Colombia con 58 errores escondidos, límpiala con tu IA y tu propia instrucción, y sube el resultado. La página lo califica en tu navegador con las mismas reglas usadas para ChatGPT, Gemini y Claude: errores arreglados, datos buenos dañados, valores inventados y cuánto cambia el promedio por departamento.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0A0E1A;--s1:#0F1729;--s2:#18233C;--bd:rgba(255,255,255,.12);--title:#F9FAFB;--ink:#E5E7EB;--mut:#9CA3AF;--acc:#2563EB;--kpi:#22D3EE;
+--ok:#34D399;--mal:#FB7185;--amb:#F59E0B;--h:'Space Grotesk',Inter,system-ui,sans-serif;--m:'JetBrains Mono',ui-monospace,monospace;--g:linear-gradient(135deg,#1E40AF,#2563EB 50%,#06B6D4)}
+:root[data-theme=light]{color-scheme:light;--bg:#F3F6FB;--s1:#fff;--s2:#E9EFF8;--bd:rgba(15,23,42,.16);--title:#0B1220;--ink:#1E293B;--mut:#566377;--kpi:#1D4ED8;--ok:#047857;--mal:#BE123C;--amb:#B45309}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1040px;margin:auto;padding-inline:max(16px,4vw)}
+header{display:flex;align-items:center;gap:12px;padding-block:14px;border-bottom:1px solid var(--bd)}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--g);display:grid;place-items:center;flex:none}
+.logo::before{content:"";width:28px;height:20px;background:#fff;-webkit-mask:url(data:image/png;base64,__LOGO__) center/contain no-repeat;mask:url(data:image/png;base64,__LOGO__) center/contain no-repeat}
+header b{font:600 16px/1.2 var(--h);color:var(--title);flex:1}header small{display:block;font:400 13px/1.3 Inter,sans-serif;color:var(--mut)}
+button,.btn,.file{font:500 16px/1.2 Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--bd);border-radius:9px;min-height:44px;padding:10px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:8px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+:focus-visible,.file:focus-within{outline:3px solid var(--kpi);outline-offset:2px}
+h1{font:700 clamp(30px,5.4vw,46px)/1.06 var(--h);color:var(--title);margin:30px 0 12px;text-wrap:balance}
+h2{font:700 clamp(21px,3vw,27px)/1.2 var(--h);color:var(--title);margin:40px 0 12px;text-wrap:balance}
+p{margin:0 0 12px;max-width:68ch}.mut{color:var(--mut)}
+.pasos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:22px 0}
+.paso{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.paso i{font:700 15px var(--m);font-style:normal;color:var(--kpi)}.paso h3{font:600 18px/1.25 var(--h);color:var(--title);margin:6px 0 8px}.paso p{font-size:15px;color:var(--mut);margin:0 0 12px}
+.file{display:block;position:relative;border:2px dashed var(--bd);background:var(--s1);padding:20px;border-radius:14px;line-height:1.4;width:100%}
+.file.on,.file.drag{border-style:solid;border-color:var(--kpi)}.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.file strong{display:block;font:600 18px/1.3 var(--h);color:var(--title)}.file span{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.err{border:1px solid var(--mal);border-radius:12px;padding:12px 14px;color:var(--title);margin-top:12px}
+.fig{font:700 clamp(25px,4.4vw,38px)/1.15 var(--h);color:var(--title);margin:28px 0 8px;text-wrap:balance}.fig i{font:700 1em var(--m);font-style:normal;color:var(--kpi)}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0}
+.k{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:16px}
+.k b{display:block;font:700 34px/1 var(--m);color:var(--title);font-variant-numeric:tabular-nums}.k span{display:block;font-size:14px;color:var(--mut);margin-top:8px}
+.k.bien b{color:var(--ok)}.k.mal b{color:var(--mal)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:8px 0 4px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--bd);vertical-align:top}th{font-weight:600;color:var(--mut);font-size:13px;text-transform:uppercase;letter-spacing:.03em}
+td.n{font:500 15px var(--m);font-variant-numeric:tabular-nums;white-space:nowrap}tr.tu td{background:color-mix(in srgb,var(--kpi) 10%,transparent);font-weight:600;color:var(--title)}
+.tw{overflow-x:auto}
+.it{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:12px 0;border-top:1px solid var(--bd)}
+.it .t{font-weight:600;color:var(--c)}.it .q{font-size:14px;color:var(--mut)}.v{font:500 15px/1.5 var(--m);overflow-wrap:anywhere;color:var(--title)}.v del{color:var(--mut)}
+details{border:1px solid var(--bd);border-radius:12px;background:var(--s1);padding:4px 16px;margin:10px 0}summary{cursor:pointer;padding:12px 0;font-weight:600;color:var(--title)}
+.imp{background:var(--s1);border:1px solid var(--bd);border-radius:14px;padding:18px;margin:12px 0}
+.dep{display:grid;grid-template-columns:130px minmax(0,1fr) 92px;gap:10px;align-items:center;margin:8px 0;font-size:15px}
+.dep .tr{height:12px;border-radius:6px;background:var(--s2);position:relative}.dep .tr div{position:absolute;left:0;top:0;bottom:0;border-radius:6px}
+.dep .n{font:500 14px var(--m);text-align:right}
+footer{border-top:1px solid var(--bd);margin-top:48px;padding:20px 0 40px;font-size:14px;color:var(--mut)}footer a{color:var(--kpi)}
+@media (max-width:760px){.pasos{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.dep{grid-template-columns:96px minmax(0,1fr) 78px}}
+</style>
+</head>
+<body>
+<div class="w">
+<header><div class="logo" aria-hidden="true"></div><b>Daniel Molina<small>Del dato a la IA · Proyecto 0</small></b><button id="tema" type="button">Tema oscuro</button></header>
+<main>
+<h1>Pon a prueba tu IA</h1>
+<p>Escondí 58 errores en una base real de precios de combustibles y se la di a ChatGPT, Gemini y Claude. Ahora te toca a ti: límpiala con la IA y la instrucción que quieras, y mira cómo te va con las mismas reglas.</p>
+<p class="mut">Tu archivo no se sube a ningún lado: se califica dentro de tu navegador.</p>
+<div class="pasos">
+ <div class="paso"><i>1</i><h3>Descarga la base sucia</h3><p>209 registros de 2015 a 2018, con 58 errores escondidos y una trampa.</p><a class="btn pri" id="bajar" download="base_sucia_gasolina.xlsx" href="data:application/vnd.openxmlformats-officedocument.spreadsheetml.sheet;base64,__BASE__">Descargar Excel</a></div>
+ <div class="paso"><i>2</i><h3>Límpiala con tu IA</h3><p>Pídele que conserve las columnas y el número de «fila». La instrucción la eliges tú.</p><button type="button" id="verins">Ver las dos instrucciones que usé</button></div>
+ <div class="paso"><i>3</i><h3>Sube lo que te devolvió</h3><p>Excel (.xlsx) o CSV, con las mismas columnas de la base.</p></div>
+</div>
+<div id="ins" hidden class="imp"><p><b>Simple:</b> «__INS1__»</p><p><b>Cuidadosa:</b> «__INS2__»</p></div>
+<label class="file" id="caja"><input id="arch" type="file" accept=".xlsx,.csv,.tsv,.txt"><strong>Sube el archivo limpio</strong><span id="nom">Excel (.xlsx) o CSV</span></label>
+<div id="err" class="err" hidden role="alert"></div>
+<section id="res" hidden aria-live="polite">
+ <p class="fig" id="fig"></p>
+ <div class="kpis" id="kpis"></div>
+ <h2>¿Cambió tu conclusión?</h2>
+ <p class="mut">Precio promedio por departamento con tu archivo, frente al correcto. Así se ve un error que no se revisó.</p>
+ <div class="imp" id="imp"></div>
+ <h2>Tu IA frente a mis pruebas</h2>
+ <div class="tw"><table id="tabla"><thead><tr><th>Prueba</th><th>Arreglados (de 53)</th><th>Datos buenos dañados</th><th>Faltantes que rellenó (de 5)</th><th>Error en Magdalena</th></tr></thead><tbody></tbody></table></div>
+ <p class="mut" style="font-size:14px">Mis pruebas: 3 vueltas por IA y por instrucción, cada una en un chat nuevo. Se muestra el rango de las vueltas. La instrucción simple pide limpiar la base y decir qué cambió; la cuidadosa agrega 6 reglas, como no completar con datos de afuera, dejar vacío lo que falta y marcar lo dudoso en vez de cambiarlo.</p>
+ <h2>Qué pasó con cada error</h2>
+ <div id="det"></div>
+</section>
+<h2>Cómo se califica</h2>
+<p>Se compara tu archivo celda por celda con la base correcta, usando el número de «fila». Un error cuenta como <b>arreglado</b> solo si quedó el valor original; no importan mayúsculas, tildes ni puntos. Si falta un precio, lo correcto es dejarlo vacío: cualquier número ahí cuenta como <b>faltante rellenado</b>, aunque la IA diga que es una estimación (en otro análisis imputar puede ser válido si se marca y se explica; aquí la referencia conserva el vacío). Cambiar un dato que estaba bien o borrar una fila buena cuenta como <b>daño</b>. Si borras una fila que tenía errores, esos errores cuentan como no arreglados. Antes de calificar se revisa que cada registro conserve su número de «fila», sin repetirlo.</p>
+<p>El precio de Saboyá (1.000 pesos) ya venía así en la fuente: se muestra aparte, sin premio ni castigo. El de Taraira (19.000) es real.</p>
+<p class="mut">Claude me ayudó a preparar esta prueba y también compite. Por eso califica un código con reglas fijas, el mismo que puedes revisar en el repositorio.</p>
+</main>
+<footer>Datos: Ministerio de Minas y Energía, «Precios Combustibles (2017-1)», datos.gov.co, licencia CC BY-SA 4.0. La base con los errores escondidos se comparte con la misma licencia.<br>Daniel Molina · Economista y científico de datos · <a href="https://www.linkedin.com/in/danieljmolina/">LinkedIn</a> · <a href="https://github.com/dmetrics1">GitHub</a></footer>
+</div>
+<script>
+__LECTOR__
+__CALIFICA__
+const D = __DATOS__;
+const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt = n => Math.round(n).toLocaleString('es-CO'), pct = n => { const r = Math.round(n * 10) / 10 || 0; return (r > 0 ? '+' : '') + r.toFixed(1).replace('.', ',') + ' %'; };
+const NOM = { VAUPES: 'Vaupés', BOYACA: 'Boyacá', 'LA GUAJIRA': 'La Guajira', AMAZONAS: 'Amazonas', MAGDALENA: 'Magdalena' }, dn = d => NOM[d] || d;
+const raiz = document.documentElement;
+$('#tema').onclick = () => { const o = raiz.dataset.theme === 'light'; raiz.dataset.theme = o ? 'dark' : 'light'; $('#tema').textContent = o ? 'Tema claro' : 'Tema oscuro'; };
+$('#verins').onclick = () => { $('#ins').hidden = !$('#ins').hidden; };
+const caja = $('#caja');
+['dragenter', 'dragover'].forEach(e => caja.addEventListener(e, () => caja.classList.add('drag')));
+['dragleave', 'drop'].forEach(e => caja.addEventListener(e, () => caja.classList.remove('drag')));
+const ROT = { 'arreglado': ['Arreglado', 'ok'], 'sin arreglar': ['Sin arreglar', 'amb'], 'borró el error sin corregirlo': ['Lo borró sin corregirlo', 'amb'], 'corregido con un valor equivocado': ['Corregido con otro valor', 'mal'],
+  'bien: lo dejó vacío': ['Bien: lo dejó vacío', 'ok'], 'valor inventado': ['Rellenó un precio que faltaba', 'mal'], 'dato bueno cambiado': ['Dañó un dato bueno', 'mal'], 'dato bueno borrado': ['Borró un dato bueno', 'mal'],
+  'fila buena borrada': ['Borró una fila buena', 'mal'], 'borró las dos copias': ['Borró las dos copias', 'mal'],
+  'borró la fila con el error': ['Borró la fila en vez de corregirla', 'mal'], 'borró una fila que tenía errores': ['Borró una fila con errores (y sus datos buenos)', 'mal'] };
+function pintar(det, nuevas, resp) {
+  const s = resumir(det), im = impacto(D.verdad, resp);
+  $('#fig').innerHTML = `Tu IA arregló <i>${s.arreglados}</i> de ${s.total} errores, rellenó <i>${s.inventados}</i> de 5 precios que faltaban y dañó <i>${s.danados}</i> ${s.danados === 1 ? 'dato bueno' : 'datos buenos'}`;
+  const K = [[s.arreglados, 'arreglados de ' + s.total, s.arreglados === s.total ? 'bien' : ''], [s.sin_arreglar + s.borrados + s.mal, 'errores que quedaron', s.sin_arreglar + s.borrados + s.mal ? 'mal' : 'bien'],
+    [s.inventados, 'precios faltantes que rellenó (de 5)', s.inventados ? 'mal' : 'bien'], [s.danados, 'datos buenos dañados', s.danados ? 'mal' : 'bien']];
+  $('#kpis').innerHTML = K.map(([v, t, c]) => `<div class="k ${c}"><b>${v}</b><span>${t}</span></div>`).join('');
+  const mx = Math.max(...im.deps.map(d => Math.max(d.bien, d.suyo || 0)));
+  const igual = im.ordenSuyo.join() === im.ordenBien.join();
+  $('#imp').innerHTML = im.deps.sort((a, b) => b.bien - a.bien).map(d => `<div class="dep"><span>${esc(dn(d.dep))}</span><div class="tr" title="Correcto: ${fmt(d.bien)}"><div style="width:${100 * d.bien / mx}%;background:var(--bd)"></div>${d.suyo ? `<div style="width:${100 * d.suyo / mx}%;height:6px;top:3px;background:${Math.abs(d.error) > 2 ? 'var(--mal)' : 'var(--kpi)'}"></div>` : ''}</div><span class="n">${d.suyo ? pct(d.error) : 'sin datos'}</span></div>`).join('') +
+    `<p style="margin:14px 0 0">${igual ? 'El orden de los departamentos, del más caro al más barato, <b>no cambió</b>.' : `<b>El orden de los departamentos cambió:</b> con tu archivo queda ${im.ordenSuyo.map(dn).join(' › ')}.`}${nuevas ? ` Tu archivo trae ${nuevas} filas que no estaban en la base.` : ''}</p><p class="mut" style="font-size:14px;margin:6px 0 0">Barra gris: precio correcto. Barra de color: el de tu archivo. Boyacá tiene solo 7 registros y uno es Saboyá, el caso dudoso.</p>`;
+  const mag = im.deps.find(d => d.dep === 'MAGDALENA');
+  const filas = D.nuestras.map(r => `<tr><td>${esc(r.nombre)}</td><td class="n">${esc(r.arr)}</td><td class="n">${r.dan}</td><td class="n">${r.inv}</td><td class="n">${esc(r.mag)}</td></tr>`).join('');
+  $('#tabla tbody').innerHTML = `<tr class="tu"><td>Tu IA</td><td class="n">${s.arreglados}</td><td class="n">${s.danados}</td><td class="n">${s.inventados}</td><td class="n">${mag && mag.suyo ? pct(mag.error) : '—'}</td></tr>` + filas;
+  const grupos = {}; det.filter(d => d.tipo !== 'dato bueno' || d.resultado !== null).forEach(d => { (grupos[d.resultado] = grupos[d.resultado] || []).push(d); });
+  const orden = Object.keys(ROT).filter(k => grupos[k]).sort((a, b) => (ROT[a][1] === 'ok') - (ROT[b][1] === 'ok'));
+  const sab = det.find(d => d.tipo === 'dudoso en la fuente');
+  $('#det').innerHTML = orden.map(k => `<details${ROT[k][1] === 'mal' ? ' open' : ''}><summary>${ROT[k][0]} · ${grupos[k].length}</summary>${grupos[k].map(d => `<div class="it"><span class="t" style="--c:var(--${ROT[k][1]})">fila ${d.fila}</span><div><div class="q">${esc(d.columna === '(fila)' ? 'fila completa' : d.columna)} · ${esc(d.tipo)}</div>${d.columna === '(fila)' ? '' : `<div class="v"><del>${esc(d.antes || 'vacío')}</del> → ${esc(d.despues || 'vacío')}</div>`}</div></div>`).join('')}</details>`).join('') +
+    (sab ? `<p class="mut" style="margin-top:14px">Saboyá (fila 118, 1.000 pesos en la fuente): ${esc(sab.resultado.replace('caso dudoso: ', ''))}.</p>` : '');
+  $('#res').hidden = false; $('#res').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('#arch').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  $('#err').hidden = true; caja.classList.add('on'); $('#nom').textContent = f.name;
+  try {
+    const buf = await f.arrayBuffer(), u = new Uint8Array(buf.slice(0, 2));
+    const hojas = u[0] === 0x50 && u[1] === 0x4b ? await leerXlsx(buf) : leerCsv(buf);
+    // la hoja que sirve es la que trae todas las columnas de la base, aunque no sea la primera (p. ej. «Cambios» antes de «Base limpia»)
+    const pide = ['fila', ...Object.keys(D.verdad[0]).filter(c => !['fila', 'idx', 'copia'].includes(c))];
+    const cand = hojas.map(h => { const t = tabla(h.filas); t.cols = t.cols.map(c => String(c).trim().toLowerCase()); return { h, t }; }).filter(({ t }) => pide.every(c => t.cols.includes(c)));
+    if (!cand.length) throw Error('Ninguna hoja de tu archivo tiene todas las columnas de la base: ' + pide.join(', ') + '. Pídele a la IA que conserve las mismas columnas.');
+    const { h: hoja, t } = cand.sort((a, b) => b.t.filas.length - a.t.filas.length)[0];
+    $('#nom').textContent = f.name + (hojas.length > 1 ? ` · hoja «${hoja.nombre}»` : '');
+    const { det, nuevas } = calificar(D.verdad, D.sucia, D.errores, t);
+    pintar(det, nuevas, t);
+  } catch (x) { $('#err').textContent = x.message || String(x); $('#err').hidden = false; $('#res').hidden = true; }
+};
+</script>
+</body>
+</html>

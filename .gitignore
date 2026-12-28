@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+# Archivos que se generan al construir
+revisor_y_guia/codigo/index.html
+piezas/html_guia.html

@@ -1,0 +1,528 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisor de datos con IA</title>
+<meta name="claude:search" content="Herramienta para comparar un archivo de datos original con el que devolvió una IA. Muestra en colores cada dato que cambió, se borró o apareció, y las filas que se fueron. Lee Excel y CSV en el navegador, sin subirlos. Trae una guía de 8 cuidados para limpiar datos con IA. También: comparador de Excel, diff de tablas, auditor de limpieza de datos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0A0E1A;--s1:#0F1729;--s2:#18233C;--bd:rgba(255,255,255,.12);--title:#F9FAFB;--ink:#E5E7EB;--mut:#9CA3AF;--acc:#2563EB;--kpi:#22D3EE;
+--cambio:#F59E0B;--borro:#FB7185;--lleno:#22D3EE;--forma:#9CA3AF;--quito:#FB7185;--nueva:#60A5FA;--ok:#34D399;--mal:#FB7185;
+--h:'Space Grotesk',Inter,system-ui,sans-serif;--m:'JetBrains Mono',ui-monospace,monospace;--g:linear-gradient(135deg,#1E40AF,#2563EB 50%,#06B6D4)}
+:root[data-theme=light]{color-scheme:light;--bg:#F3F6FB;--s1:#fff;--s2:#E9EFF8;--bd:rgba(15,23,42,.16);--title:#0B1220;--ink:#1E293B;--mut:#566377;--kpi:#1D4ED8;
+--cambio:#B45309;--borro:#BE123C;--lleno:#0E7490;--forma:#566377;--quito:#BE123C;--nueva:#1D4ED8;--ok:#047857;--mal:#BE123C}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+header{display:flex;align-items:center;gap:12px;padding-block:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--g);display:grid;place-items:center;flex:none}
+.logo::before{content:"";width:28px;height:20px;background:#fff;-webkit-mask:url(data:image/png;base64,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) center/contain no-repeat;mask:url(data:image/png;base64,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) center/contain no-repeat}
+header b{font:600 16px/1.2 var(--h);color:var(--title);flex:1}
+header small{display:block;font:400 13px/1.3 Inter,sans-serif;color:var(--mut)}
+button,select,.file{font:500 16px/1.2 Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--bd);border-radius:9px;min-height:44px;padding:10px 14px;cursor:pointer}
+select{width:100%}
+:focus-visible,.file:focus-within{outline:3px solid var(--kpi);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--bd)}
+nav a{padding:12px 14px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav a[aria-current]{color:var(--title);border-color:var(--kpi)}
+h1{font:700 clamp(28px,5vw,42px)/1.08 var(--h);color:var(--title);margin:28px 0 10px;text-wrap:balance}
+h2{font:700 clamp(20px,3vw,26px)/1.2 var(--h);color:var(--title);margin:36px 0 12px;text-wrap:balance}
+h3{font:600 19px/1.25 var(--h);color:var(--title);margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.mut{color:var(--mut)}
+.up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 12px}
+.file{display:block;position:relative;border:2px dashed var(--bd);border-radius:12px;background:var(--s1);padding:18px;line-height:1.4}
+.file.on,.file.drag{border-style:solid;border-color:var(--kpi)}
+.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.file strong{display:block;font:600 17px/1.3 var(--h);color:var(--title)}
+.file span{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:12px}
+.opt label{font-size:14px;color:var(--mut)}.opt select{margin-top:4px}
+.err{border:1px solid var(--borro);border-radius:12px;padding:12px 14px;color:var(--title)}
+.res{border-top:1px solid var(--bd);margin-top:20px}
+.fig{font:700 clamp(24px,4.4vw,36px)/1.15 var(--h);color:var(--title);margin:24px 0 8px;text-wrap:balance}
+.fig i{font:700 1em var(--m);font-style:normal;color:var(--kpi);letter-spacing:-.03em}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.f button{display:flex;gap:8px;align-items:center;background:var(--s1);font-size:15px}
+.f button[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.f button::before,.tag::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.f b{font:700 16px var(--m);color:var(--title)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-top:1px solid var(--bd)}
+.it .q{font-size:14px;color:var(--mut)}
+.tag{display:inline-flex;align-items:center;gap:7px;color:var(--c);font-weight:600;margin-right:8px}
+.v{font:500 16px/1.5 var(--m);overflow-wrap:anywhere;color:var(--title)}
+.v del{color:var(--mut);text-decoration-thickness:1px}
+.v em{font-style:normal;color:var(--mut)}
+.it .n{font-size:15px;margin:0}
+.j{display:flex;gap:6px;grid-row:1/span 3;grid-column:2;align-self:center}
+.j button{background:var(--s1);font-size:15px;padding:10px 12px}
+.j button[aria-pressed=true]{color:var(--bg);background:var(--c);border-color:var(--c)}
+.scroll{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--s1)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-weight:600;color:var(--mut);white-space:nowrap}
+.gr td{font-family:var(--m);white-space:nowrap}
+.gr td[data-t]{box-shadow:inset 0 0 0 2px var(--c);color:var(--title)}
+.gr td del{display:block;color:var(--mut)}
+.gr tr.quito td,.gr tr.nueva td{color:var(--c)}.gr tr.quito td{text-decoration:line-through}
+.num{font-family:var(--m);text-align:right}
+[data-t=cambio]{--c:var(--cambio)}[data-t=borro]{--c:var(--borro)}[data-t=lleno]{--c:var(--lleno)}[data-t=forma]{--c:var(--forma)}[data-t=quito]{--c:var(--quito)}[data-t=nueva]{--c:var(--nueva)}[data-t=todo]{--c:var(--kpi)}
+.ok{--c:var(--ok)}.no{--c:var(--mal)}
+.nota{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:16px 0}
+.nota p:last-child{margin:0}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;list-style:none;padding:0;margin:24px 0;counter-reset:n}
+.g li{border-top:1px solid var(--bd);padding:20px 0;display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 12px;counter-increment:n}
+.g li::before{content:counter(n);font:700 26px/1 var(--m);color:var(--kpi)}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.par div{background:var(--s1);border:1px solid var(--bd);border-radius:9px;padding:8px 12px;font:500 15px/1.4 var(--m);color:var(--title);overflow-wrap:anywhere}
+.par small{display:block;font:400 13px/1.4 Inter,sans-serif;color:var(--mut)}
+pre{white-space:pre-wrap;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px;font:500 15px/1.6 var(--m);margin:12px 0;overflow-wrap:anywhere}
+a{color:var(--kpi)}
+footer{border-top:1px solid var(--bd);margin-top:48px;padding-block:20px 40px;font-size:14px;color:var(--mut)}
+@media(max-width:640px){.it{grid-template-columns:minmax(0,1fr)}.j{grid-row:auto;grid-column:1}.j button{flex:1}.g{grid-template-columns:minmax(0,1fr)}.file{padding:14px}.f button{flex:1 1 44%}}
+</style>
+</head>
+<body>
+<div class="w">
+<header><span class="logo" role="img" aria-label="Logo DM"></span><b>Daniel Molina<small>Del dato a la IA · Proyecto 0</small></b><button id="tema" type="button">Tema claro</button></header>
+<nav aria-label="Secciones"><a href="#revisor">Revisor</a><a href="#guia">Guía</a></nav>
+
+<main id="v-revisor">
+<h1>¿Qué cambió la IA en tus datos?</h1>
+<p>Carga tu archivo original y el que te devolvió la IA. Verás cada dato que cambió, se borró o apareció.</p>
+<p class="mut">Tus archivos no se suben: todo pasa dentro de tu navegador.</p>
+<div class="up">
+<label class="file" id="la"><strong>1. Tu archivo original</strong><span id="na">Excel (.xlsx) o CSV</span><input id="fa" type="file" accept=".xlsx,.csv,.tsv,.txt"></label>
+<label class="file" id="lb"><strong>2. El que te dio la IA</strong><span id="nb">Excel (.xlsx) o CSV</span><input id="fb" type="file" accept=".xlsx,.csv,.tsv,.txt"></label>
+</div>
+<div class="opt" id="opt" hidden>
+<label id="lha">Hoja del original<select id="ha"></select></label>
+<label id="lhb">Hoja de la IA<select id="hb"></select></label>
+<label>¿Cómo reconozco cada fila?<select id="modo"></select></label>
+</div>
+<p id="err" class="err" role="alert" hidden></p>
+<section class="res" id="res" aria-live="polite"></section>
+</main>
+
+<main id="v-guia" hidden>
+<h1>Cómo limpiar datos con IA: 6 pasos y 8 cuidados</h1>
+<p>La IA ahorra horas de trabajo, pero también puede cambiar algo que estaba bien. Primero, el paso a paso que sigo. Después, los cuidados que te ayudan a notar lo que la IA cambió. Varios ejemplos salen de una base real de precios de gasolina en Colombia.</p>
+<p><a href="#paso3" onclick="document.getElementById('paso3').scrollIntoView();return false">Ir a la instrucción para copiar ↓</a></p>
+<h2>El paso a paso</h2>
+<ol class="g pasos" id="pasos"></ol>
+<h2>Los 8 cuidados</h2>
+<ol class="g" id="g"></ol>
+<h2>Para pedir el diagnóstico (paso 2)</h2>
+<p>Esta no cambia nada: solo te dice qué ve y espera tu aprobación. No la medí en la prueba.</p>
+<button class="pri" id="cp" type="button">Copiar la instrucción</button>
+<pre id="ins">Voy a pasarte una base de datos. Primero revísala, sin cambiar nada.
+1. Dime los problemas que ves en cada columna, con ejemplos.
+2. Usa solo lo que está en la tabla. No completes con lo que sabes de otra parte.
+3. Si un dato falta, déjalo vacío.
+4. Si un valor es raro, márcalo. No lo borres ni lo cambies.
+5. Si dos filas se parecen, dime cuáles son y en qué se diferencian. No las borres.
+6. Si un punto, una coma o una fecha se puede leer de dos maneras, pregúntame.
+Propón los cambios y espera mi aprobación. Al final entrégame el archivo con las mismas columnas y una lista con la fila, el valor de antes, el de después y el motivo.</pre>
+<h2 id="paso3">La instrucción para limpiar (paso 3)</h2>
+<p>Esta es la que probé con ChatGPT, Gemini y Claude sobre la misma base de combustibles, tres vueltas por IA. Ninguna dañó datos buenos ni rellenó los precios que faltaban. Pero todas dejaron sin corregir 8 precios que marcaron para revisar: por eso el paso 4. Es un resultado de esta muestra y de estas sesiones, no una garantía.</p>
+<p><b>Versión adaptada para cualquier base.</b> Cambié la primera frase y la regla 5, para que no se pierdan decimales ni unidades. Esta versión no la medí.</p>
+<button class="pri" id="cp2" type="button">Copiar la versión adaptada</button>
+<pre id="ins2"></pre>
+<details><summary>Ver el texto exacto que usé en la prueba</summary><pre id="ins3"></pre></details>
+<h2>De dónde sale</h2>
+<p>Los precios son del <a href="https://www.datos.gov.co/Econom-a-y-Finanzas/Precios-Combustibles-2017-1-/x6id-4v3g/about_data">Ministerio de Minas y Energía</a>, con datos hasta mayo de 2018 y licencia CC BY-SA 4.0. En 2022, Vaupés tuvo la gasolina corriente más cara del país, según <a href="https://www.elpais.com.co/economia/vaupes-y-guainia-son-los-departamentos-con-la-gasolina-mas-cara-del-pais.html">El País</a>.</p>
+<p>El estudio del cuidado 3 es <a href="https://arxiv.org/abs/2611.08106">Cleaning or Recalling?</a>, de noviembre de 2026. Usó bases de prueba y todavía no pasa por revisión de otros científicos. Contar antes y pedir primero el diagnóstico también lo recomienda <a href="https://www.coderhouse.com/co/coderlibrary/como-limpiar-datos-con-ia-excel-google-sheets-prompts">Coderhouse</a>.</p>
+</main>
+<footer>Hecho por Daniel Molina con ayuda de Claude. El revisor compara; la decisión es tuya.</footer>
+</div>
+<script>
+/* ---------- leer archivos en el navegador, sin librerías ---------- */
+const TXT = new TextDecoder();
+async function inflar(b) {
+  const s = new Blob([b]).stream().pipeThrough(new DecompressionStream('deflate-raw'));
+  return new Uint8Array(await new Response(s).arrayBuffer());
+}
+async function abrirZip(buf) {
+  const u = new Uint8Array(buf), v = new DataView(buf);
+  let e = u.length - 22;
+  while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw Error('Este archivo no parece un Excel .xlsx válido.');
+  const n = v.getUint16(e + 10, true), dir = {};
+  let p = v.getUint32(e + 16, true);
+  for (let i = 0; i < n; i++) {
+    const m = v.getUint16(p + 10, true), tam = v.getUint32(p + 20, true), nl = v.getUint16(p + 28, true),
+      xl = v.getUint16(p + 30, true), cl = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    dir[TXT.decode(u.subarray(p + 46, p + 46 + nl))] = [m, tam, off];
+    p += 46 + nl + xl + cl;
+  }
+  return async nombre => {
+    const d = dir[nombre]; if (!d) return null;
+    const [m, tam, off] = d, ini = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true);
+    const b = u.subarray(ini, ini + tam);
+    return new DOMParser().parseFromString(TXT.decode(m ? await inflar(b) : b), 'application/xml');
+  };
+}
+const tags = (x, t) => x ? [...x.getElementsByTagNameNS('*', t)] : [];
+const colNum = r => { let n = 0; for (const c of r) { if (c < 'A' || c > 'Z') break; n = n * 26 + c.charCodeAt(0) - 64; } return n - 1; };
+const dos = n => String(n).padStart(2, '0');
+function serie(n, b1904) {
+  const d = new Date(Math.round((n + (b1904 ? 1462 : 0) - 25569) * 86400) * 1000);
+  const f = `${d.getUTCFullYear()}-${dos(d.getUTCMonth() + 1)}-${dos(d.getUTCDate())}`, h = d.getUTCHours(), m = d.getUTCMinutes();
+  return h || m ? `${f} ${dos(h)}:${dos(m)}` : f;
+}
+async function leerXlsx(buf) {
+  const abrir = await abrirZip(buf), libro = await abrir('xl/workbook.xml');
+  if (!libro) throw Error('Este archivo no parece un Excel .xlsx válido.');
+  const rel = {};
+  tags(await abrir('xl/_rels/workbook.xml.rels'), 'Relationship').forEach(r => rel[r.getAttribute('Id')] = r.getAttribute('Target'));
+  const texto = si => tags(si, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const comp = tags(await abrir('xl/sharedStrings.xml'), 'si').map(texto);
+  const est = await abrir('xl/styles.xml'), fmt = {};
+  tags(est, 'numFmt').forEach(f => fmt[f.getAttribute('numFmtId')] = f.getAttribute('formatCode'));
+  const esFecha = tags(tags(est, 'cellXfs')[0], 'xf').map(x => {
+    const id = +x.getAttribute('numFmtId'), c = (fmt[id] || '').replace(/"[^"]*"|\[[^\]]*\]|\\./g, '');
+    return (id >= 14 && id <= 17) || id === 22 || (/[dy]/i.test(c) && !/[#0]/.test(c));
+  });
+  const b1904 = /^(1|true)$/.test(tags(libro, 'workbookPr')[0]?.getAttribute('date1904') || '');
+  const hojas = [];
+  for (const s of tags(libro, 'sheet')) {
+    const id = s.getAttribute('r:id') || s.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id');
+    const t = (rel[id] || '').replace(/^\//, ''), x = await abrir(t.startsWith('xl/') ? t : 'xl/' + t);
+    if (!x) continue;
+    const filas = [];
+    for (const r of tags(x, 'row')) {
+      const f = []; let k = 0;
+      for (const c of tags(r, 'c')) {
+        const ref = c.getAttribute('r'); if (ref) k = colNum(ref);
+        const tp = c.getAttribute('t'), val = tags(c, 'v')[0]?.textContent ?? '';
+        let o = val;
+        if (tp === 's') o = comp[+val] ?? '';
+        else if (tp === 'inlineStr') o = texto(c);
+        else if (tp === 'b') o = val === '1' ? 'VERDADERO' : 'FALSO';
+        else if (tp === 'd') o = val.replace(/T00:00:00.*/, '');
+        else if (!tp || tp === 'n') o = val === '' ? '' : esFecha[+c.getAttribute('s')] ? serie(+val, b1904) : String(+val);
+        f[k++] = o;
+      }
+      filas.push(Array.from(f, y => y ?? ''));
+    }
+    if (filas.some(f => f.some(y => y !== ''))) hojas.push({ nombre: s.getAttribute('name'), filas });
+  }
+  if (!hojas.length) throw Error('El Excel no tiene datos.');
+  return hojas;
+}
+function leerCsv(buf) {
+  let t; try { t = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { t = new TextDecoder('windows-1252').decode(buf); }
+  t = t.replace(/^\uFEFF/, '');
+  const l1 = t.split(/\r?\n/).find(l => l.trim()) || '', sin = l1.replace(/"[^"]*"/g, '');
+  const sep = [',', ';', '\t', '|'].map(s => [sin.split(s).length, s]).sort((a, b) => b[0] - a[0])[0][1];
+  const filas = []; let f = [], c = '', q = false;
+  for (let i = 0; i < t.length; i++) {
+    const x = t[i];
+    if (q) { if (x === '"') { if (t[i + 1] === '"') { c += '"'; i++; } else q = false; } else c += x; }
+    else if (x === '"' && c === '') q = true;
+    else if (x === sep) { f.push(c); c = ''; }
+    else if (x === '\n') { f.push(c); filas.push(f); f = []; c = ''; }
+    else if (x !== '\r') c += x;
+  }
+  if (c !== '' || f.length) { f.push(c); filas.push(f); }
+  return [{ nombre: 'Datos', filas }];
+}
+/* De filas sueltas a tabla: el encabezado es la primera fila con al menos la mitad de las columnas llenas */
+function tabla(filas) {
+  const ancho = Math.max(...filas.map(f => f.filter(x => x !== '').length));
+  let h = filas.findIndex(f => f.filter(x => String(x).trim() !== '').length >= Math.max(1, ancho / 2));
+  if (h < 0) h = 0;
+  const vistos = {}, cols = filas[h].map((c, i) => {
+    let n = String(c).trim() || `columna ${i + 1}`; vistos[n] = (vistos[n] || 0) + 1;
+    return vistos[n] > 1 ? `${n} (${vistos[n]})` : n;
+  });
+  return { cols, filas: filas.slice(h + 1).filter(f => f.some(x => String(x).trim() !== '')).map(f => cols.map((_, i) => String(f[i] ?? ''))) };
+}
+
+/* ---------- comparar ---------- */
+const plano = s => String(s).normalize('NFD').replace(/n\u0303/gi, 'ñ').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/[\s.,;:_-]+/g, ' ').trim();
+const vacio = s => /^(|nan|none|null|n\/?a|#n\/a|<na>|nat)$/i.test(String(s).trim());
+const limpio = s => /^-?\d+(\.\d+)?(e[+-]?\d+)?$/i.test(s.trim());
+const MES = { ene: 1, jan: 1, feb: 2, mar: 3, abr: 4, apr: 4, may: 5, jun: 6, jul: 7, ago: 8, aug: 8, sep: 9, set: 9, oct: 10, nov: 11, dic: 12, dec: 12 };
+/* Devuelve {n, duda}. duda = un solo punto o coma con tres cifras, sin signo de moneda: puede ser de miles o decimal */
+function numero(s) {
+  s = s.trim();
+  // 8.980 u 8,980: un solo separador seguido de tres cifras puede ser de miles (8980) o decimal (8,98)
+  if (/^-?\d{1,3}[.,]\d{3}$/.test(s)) return { n: +s.replace(/[.,]/, ''), alt: +s.replace(',', '.'), duda: true };
+  if (limpio(s)) return { n: +s };
+  const moneda = /[$€£]|pesos|cop|usd|eur/i.test(s);
+  let t = s.replace(/pesos|cop|usd|euros?|d[oó]lares|[$€£\s\u00a0]/gi, '');
+  if (!/^-?\d[\d.,]*$/.test(t)) return null;
+  const g = /^-?\d{1,3}([.,]\d{3})+$/.test(t), seps = t.match(/[.,]/g) || [];
+  if (g && new Set(seps).size === 1) return { n: +t.replace(/[.,]/g, ''), duda: seps.length === 1 && !moneda };
+  const u = Math.max(t.lastIndexOf('.'), t.lastIndexOf(','));
+  if (u < 0) return { n: +t };
+  if (seps.filter(x => x === t[u]).length > 1) return null;
+  return { n: +(t.slice(0, u).replace(/[.,]/g, '') + '.' + t.slice(u + 1)) };
+}
+/* Lista de fechas posibles: 03/04/2018 puede ser 3 de abril o 4 de marzo */
+function fechas(s) {
+  s = s.trim().toLowerCase().replace(/[ t]\d{1,2}:\d{2}(:\d{2}(\.\d+)?)?(z| ?[ap]\.? ?m\.?)?$/, '');
+  const ok = (a, m, d) => { a = +a; m = +m; d = +d; if (a < 100) a += a < 50 ? 2000 : 1900; return m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${a}-${dos(m)}-${dos(d)}` : null; };
+  let m, r = [];
+  if (m = s.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/)) r = [ok(m[1], m[2], m[3])];
+  else if (m = s.match(/^(\d{1,2})[-/.](\d{1,2})[-/.](\d{4}|\d{2})$/)) r = [ok(m[3], m[2], m[1]), ok(m[3], m[1], m[2])];
+  else if (m = s.match(/^(\d{1,2})[\s-]*(?:de\s+)?([a-z]{3})[a-z]*\.?[\s-]*(?:de\s+|del\s+)?(\d{4})$/)) r = MES[m[2]] ? [ok(m[3], MES[m[2]], m[1])] : [];
+  else if (m = s.match(/^([a-z]{3})[a-z]*\.?\s+(\d{1,2}),?\s+(\d{4})$/)) r = MES[m[1]] ? [ok(m[3], MES[m[1]], m[2])] : [];
+  return [...new Set(r.filter(Boolean))];
+}
+/* La hora de una fecha con hora, en minutos desde la medianoche (o null si no trae hora) */
+function hora(s) {
+  const m = String(s).trim().toLowerCase().match(/[ t](\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?(z)?(?: ?([ap])\.? ?m\.?)?$/);
+  if (!m) return null; let h = +m[1]; if (m[5] === 'p' && h < 12) h += 12; if (m[5] === 'a' && h === 12) h = 0;
+  return h * 3600 + +m[2] * 60 + +(m[3] || 0);
+}
+function comparar(a, b) {
+  const va = vacio(a), vb = vacio(b);
+  if (va && vb || a === b) return null;
+  if (vb) return { t: 'borro' };
+  if (va) return { t: 'lleno', nota: 'Antes no había nada. ¿De dónde salió este valor?' };
+  a = a.trim(); b = b.trim();
+  const fa = fechas(a), fb = fechas(b);
+  if (fa.length && fb.length) {
+    const ig = fa.some(x => fb.includes(x));
+    const ha = hora(a), hb = hora(b);
+    if (ig && ha !== null && hb !== null && ha !== hb) return { t: 'cambio', nota: 'Es el mismo día, pero cambió la hora.' };
+    if (ig && (ha === null) !== (hb === null) && (ha || hb)) return { t: 'cambio', nota: ha !== null ? 'Es el mismo día, pero se perdió la hora.' : 'Es el mismo día, pero apareció una hora.' };
+    if (ig && fa.length === 1 && fb.length === 1) return a === b ? null : { t: 'forma', nota: 'Es la misma fecha, escrita de otra manera.' };
+    if (ig) return { t: 'cambio', nota: 'El día y el mes se pueden leer al revés. Confirma cuál es.' };
+    return { t: 'cambio', nota: fa[0].slice(4) === fb[0].slice(4) ? 'Cambió el año.' : 'Cambió la fecha.' };
+  }
+  const na = numero(a), nb = numero(b);
+  if (na && nb) {
+    // enteros escritos solo con cifras se comparan exactos (un código de 10 cifras no admite redondeo)
+    const ent = /^-?\d+$/.test(a) && /^-?\d+$/.test(b);
+    const ig = ent ? BigInt(a) === BigInt(b) : Math.abs(na.n - nb.n) <= 1e-12 * Math.max(1, Math.abs(na.n));
+    const cerca = (x, y) => x !== undefined && Math.abs(x - y) <= 1e-12 * Math.max(1, Math.abs(y));
+    if (!ig && (cerca(na.alt, nb.n) || cerca(nb.alt, na.n) || cerca(na.alt, nb.alt))) return { t: 'cambio', nota: 'El punto o la coma podía ser de miles o decimal, y la IA lo leyó de una forma. Confirma cuál era.' };
+    if (ig) {
+      if (/^0\d/.test(a) !== /^0\d/.test(b) || (ent && a !== b)) return { t: 'cambio', nota: 'Perdió o ganó ceros al comienzo. En un código, eso lo daña.' };
+      if (na.duda || nb.duda) return { t: 'cambio', nota: 'El punto o la coma podía ser de miles o decimal. Confirma cuál era.' };
+      return limpio(a) && limpio(b) ? null : { t: 'forma', nota: 'Es el mismo número, sin símbolos ni texto.' };
+    }
+    const r = nb.n / na.n, z = [10, 100, 1000].find(k => Math.abs(r - k) < 1e-6 || Math.abs(r - 1 / k) < 1e-6);
+    return { t: 'cambio', nota: z ? (r > 1 ? `Lo multiplicó por ${z}.` : `Lo dividió entre ${z}.`) : '' };
+  }
+  if (plano(a) === plano(b)) return a === b ? null : { t: 'forma', nota: 'Solo cambian mayúsculas, tildes, espacios o puntos.' };
+  return { t: 'cambio', nota: '' };
+}
+function columnas(A, B) {
+  const m = new Map(B.cols.map((c, i) => [plano(c), i])), par = [];
+  A.cols.forEach((c, i) => { const j = m.get(plano(c)); if (j !== undefined) par.push([i, j, c]); });
+  return { par, faltan: A.cols.filter(c => !B.cols.some(d => plano(d) === plano(c))), nuevas: B.cols.filter(c => !A.cols.some(d => plano(d) === plano(c))) };
+}
+const unicos = (T, i) => { const s = new Set(); for (const f of T.filas) { const v = f[i].trim(); if (!v || s.has(v)) return null; s.add(v); } return s; };
+function llaves(A, B, par) {
+  const r = [];
+  for (const [i, j, c] of par) {
+    const a = unicos(A, i), b = a && unicos(B, j); if (!b || !a.size || !b.size) continue;
+    let k = 0; b.forEach(x => a.has(x) && k++);
+    const s = k / Math.min(a.size, b.size); if (s < 0.6) continue;
+    r.push([s + (/^(fila|id|no|num|n°|nº|row|index|consecutivo|registro|codigo|code)( |$)/.test(plano(c)) || /( id|_id)$/i.test(c) ? 1 : 0), i, j, c]);
+  }
+  return r.sort((x, y) => y[0] - x[0]);
+}
+/* Une cada fila del original con su fila en la respuesta. modo: índice de columna, 'orden' o 'parecido' */
+function unir(A, B, par, modo) {
+  const p = new Array(A.filas.length).fill(-1), libre = new Set(B.filas.keys());
+  if (typeof modo === 'number') {
+    const j = par.find(x => x[0] === modo)[1], m = new Map();
+    B.filas.forEach((f, k) => { const v = f[j].trim(); m.has(v) ? m.get(v).push(k) : m.set(v, [k]); });
+    A.filas.forEach((f, i) => { const l = m.get(f[modo].trim()); if (l && l.length) { p[i] = l.shift(); libre.delete(p[i]); } });
+  } else if (modo === 'orden') {
+    A.filas.forEach((_, i) => { if (i < B.filas.length) { p[i] = i; libre.delete(i); } });
+  } else {
+    const firma = (f, l) => par.map(x => plano(f[x[l]])).join('\u0001'), m = new Map();
+    B.filas.forEach((f, k) => { const s = firma(f, 1); m.has(s) ? m.get(s).push(k) : m.set(s, [k]); });
+    A.filas.forEach((f, i) => { const l = m.get(firma(f, 0)); if (l && l.length) { p[i] = l.shift(); libre.delete(p[i]); } });
+    const ind = new Map();
+    libre.forEach(k => par.forEach(x => { const s = x[1] + '\u0001' + plano(B.filas[k][x[1]]); ind.has(s) ? ind.get(s).push(k) : ind.set(s, [k]); }));
+    const cand = [];
+    A.filas.forEach((f, i) => {
+      if (p[i] >= 0) return; const pts = new Map();
+      par.forEach(x => { const v = plano(f[x[0]]), l = v && ind.get(x[1] + '\u0001' + v); if (l && l.length <= 400) l.forEach(k => pts.set(k, (pts.get(k) || 0) + 1 + 1 / l.length)); });
+      pts.forEach((s, k) => { if (s >= par.length / 2) cand.push([s, -Math.abs(i - k), i, k]); });
+    });
+    cand.sort((x, y) => y[0] - x[0] || y[1] - x[1]).forEach(([, , i, k]) => { if (p[i] < 0 && libre.has(k)) { p[i] = k; libre.delete(k); } });
+  }
+  return { p, nuevas: [...libre] };
+}
+function revisar(A, B, modo) {
+  const { par, faltan, nuevas } = columnas(A, B);
+  if (!par.length) throw Error('Los dos archivos no comparten ninguna columna con el mismo nombre.');
+  const ll = llaves(A, B, par);
+  if (modo === undefined) modo = ll.length ? ll[0][1] : 'parecido';
+  const u = unir(A, B, par, modo), llave = typeof modo === 'number' ? modo : -1, items = [];
+  const nombre = i => llave >= 0 ? `${A.cols[llave]} ${A.filas[i][llave]}` : `fila ${i + 1}`;
+  const firma = f => A.cols.map((_, c) => c === llave ? '' : plano(f[c])).join('\u0001'), quedan = new Map();
+  A.filas.forEach((f, i) => { if (u.p[i] >= 0) { const s = firma(f); if (!quedan.has(s)) quedan.set(s, i); } });
+  A.filas.forEach((f, i) => {
+    const k = u.p[i];
+    if (k < 0) {
+      const g = quedan.get(firma(f));
+      items.push({ t: 'quito', fila: nombre(i), i, col: '', antes: A.cols.map((c, n) => n === llave ? '' : f[n]).filter(x => x !== '').join(' · '), despues: '',
+        nota: g !== undefined ? `Era igual a la ${nombre(g).replace(/^fila /, 'fila ')}, que sí quedó.` : 'No era igual a ninguna otra fila. Confirma que debía irse.' });
+    } else for (const [a, b, c] of par) {
+      if (a === llave) continue; const r = comparar(f[a], B.filas[k][b]);
+      if (r) items.push({ ...r, fila: nombre(i), i, k, a, b, col: c, antes: f[a], despues: B.filas[k][b], nota: r.nota || '' });
+    }
+  });
+  u.nuevas.forEach(k => items.push({ t: 'nueva', fila: llave >= 0 ? `${A.cols[llave]} ${B.filas[k][par.find(x => x[0] === llave)[1]]}` : `fila ${k + 1} de la respuesta`, k, col: '', antes: '', despues: B.filas[k].filter(x => x !== '').join(' · '), nota: 'Esta fila no estaba en tu archivo.' }));
+  const prom = (T, i) => { let s = 0, n = 0, no = 0; for (const f of T.filas) { if (vacio(f[i])) continue; const x = numero(f[i]); x && !/^0\d/.test(f[i]) ? (s += x.n, n++) : no++; } return { m: n ? s / n : 0, n, no, v: T.filas.filter(f => vacio(f[i])).length }; };
+  const cuentas = par.filter(x => x[0] !== llave && !/^(cod|id|nit|tel|cel)/.test(plano(x[2])) && !A.filas.slice(0, 50).some(f => fechas(f[x[0]]).length))
+    .map(([i, j, c]) => ({ c, a: prom(A, i), b: prom(B, j) })).filter(x => x.b.n && x.b.no <= x.b.n * 0.05 && x.a.no <= x.a.n * 0.2);
+  return { items, par, faltan, nuevas, modo, llaves: ll, celdas: A.filas.length * (par.length - (llave >= 0 ? 1 : 0)), cuentas, p: u.p };
+}
+
+</script>
+<script>
+const GUIA = [
+  { h: 'Trabaja en una copia, sin datos personales', p: 'Guarda el original aparte y numera las filas, para poder comparar después. Antes de subir la copia, quita cédulas, teléfonos, correos y nombres.', a: 'Original', x: 'precios.xlsx', b: 'Para la IA', y: 'precios_copia.xlsx' },
+  { h: 'Cuenta antes de tocar', p: 'Anota filas, vacíos y suma. Pide primero la lista de problemas, sin cambiar nada. Al final compara.', a: 'Filas antes', x: '209', b: 'Filas después', y: '203: ¿cuáles 6 se fueron?' },
+  { h: 'Dile que use solo tu tabla', p: 'En un estudio de 2026, varias IA cambiaron datos por lo que ya «sabían». Cuando les pidieron usar solo la tabla, una dejó de hacerlo, pero otra siguió en 4 de cada 10 casos.', a: 'Pídele', x: 'Usa solo lo que está en esta tabla', b: 'Y también', y: 'Si no lo sabes, déjalo igual y márcalo' },
+  { h: 'Lo raro no siempre es un error', p: 'En 2018, el galón aparece a $19.000 en Taraira, Vaupés. La mediana de la base era $8.850. Parece un error, pero así aparece en la fuente oficial, y en 2022 Vaupés también tuvo la gasolina más cara del país.', a: 'Taraira', x: '$19.000', b: 'Mediana', y: '$8.850' },
+  { h: 'Un vacío se queda vacío', p: 'Si falta un precio, no hay forma de adivinarlo. Un promedio puesto ahí parece un dato real y no lo es.', a: 'Dato que falta', x: '(vacío)', b: 'Mejor así', y: '(vacío) y marcado' },
+  { h: 'Parecido no es repetido', p: 'Estas dos filas solo cambian en el producto. En un ensayo, una regla automática borró una por creerla repetida. Pide que las marque, no que las borre.', a: 'Faro del Sur, $7.900', x: 'Gasolina corriente', b: 'Faro del Sur, $7.900', y: 'Gasolina corriente oxigenada' },
+  { h: 'Cuidado con puntos, ceros y fechas', p: '8,980 puede ser ocho mil o casi nueve. 03/04 puede ser marzo o abril. Y un código como 05001 se daña si pierde el cero. Dile qué formato quieres.', a: 'Antes', x: '05001', b: 'Después', y: '5001: ya no es el mismo código' },
+  { h: 'Marcado no es corregido', p: 'Pide dos listas: lo que cambió y lo que dejó marcado. Lee las dos. En mi prueba, con la instrucción cuidadosa, las tres IA marcaron 8 precios con un cero de más o de menos, pero ninguna los corrigió.', a: 'La IA dice', x: 'Listo, quedó limpio', b: 'Tú preguntas', y: '¿Qué cambiaste y qué dejaste marcado?' },
+];
+const PASOS = [
+  { h: 'Prepara una copia', p: 'Numera las filas, quita los datos personales y anota cuántas filas, vacíos y suma tiene.' },
+  { h: 'Pide primero el diagnóstico', p: 'Que la IA te diga qué problemas ve en cada columna, sin cambiar nada.' },
+  { h: 'Limpia con reglas', p: 'Usa una instrucción con reglas claras, como la que te dejo al final.' },
+  { h: 'Lee lo marcado y decide tú', p: 'La IA te devuelve las dudas. Cada valor marcado lo corriges o lo dejas, pero lo miras.' },
+  { h: 'Compara los dos archivos', p: 'Vuelve a contar filas, vacíos y suma. Con el revisor ves cada cambio, celda por celda.' },
+  { h: 'Mira si cambia tu conclusión', p: 'Calcula tu cifra clave antes y después de revisar. En mi prueba, 8 precios sin revisar subían 21,7 % el promedio de Magdalena.' },
+];
+const PROBADA = 'Te adjunto una base con precios de combustible de estaciones de servicio en Colombia. Límpiala para que pueda analizarla. Devuélveme un archivo de Excel con las mismas columnas y conserva el número de la columna "fila" en cada registro. Sigue estas reglas: (1) Usa solo lo que está en esta tabla; no completes nada con lo que sepas de afuera. (2) Si falta un valor, déjalo vacío; no lo rellenes con un promedio ni con una estimación. (3) Un valor raro no siempre es un error: corrige solo lo que puedas justificar con la misma base, y si no estás seguro, déjalo como está y márcalo para que yo lo revise. (4) Quita una fila solo si es igual a otra en todo menos en "fila"; si solo se parecen, márcalas y no borres nada. (5) Escribe los precios como números sin puntos ni comas, las fechas como año-mes-día y conserva los ceros a la izquierda de los códigos. (6) Al final dame dos listas: cada cambio con su fila, columna, valor de antes, valor de después y motivo, y lo que dejaste marcado para revisar.';
+const INSTRUCCION = 'Te adjunto una base de datos. Límpiala para que pueda analizarla. Devuélveme un archivo con las mismas columnas y conserva el número de la columna "fila" en cada registro. Sigue estas reglas: (1) Usa solo lo que está en esta tabla; no completes nada con lo que sepas de afuera. (2) Si falta un valor, déjalo vacío; no lo rellenes con un promedio ni con una estimación. (3) Un valor raro no siempre es un error: corrige solo lo que puedas justificar con la misma base, y si no estás seguro, déjalo como está y márcalo para que yo lo revise. (4) Quita una fila solo si es igual a otra en todo menos en "fila"; si solo se parecen, márcalas y no borres nada. (5) Escribe las cifras sin separador de miles y conserva sus decimales y unidades; las fechas como año-mes-día, y conserva los ceros a la izquierda de los códigos. (6) Al final dame dos listas: cada cambio con su fila, columna, valor de antes, valor de después y motivo, y lo que dejaste marcado para revisar.';
+
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const TIPO = { cambio: 'Cambió el valor', borro: 'Borró un dato', lleno: 'Llenó un vacío', quito: 'Quitó una fila', nueva: 'Agregó una fila', forma: 'Solo cambió la forma' };
+const N = x => x.toLocaleString('es-CO'), M = x => x.toLocaleString('es-CO', { maximumFractionDigits: 2 }), pl = (n, a, b) => `<i>${N(n)}</i> ${n === 1 ? a : b}`;
+const E = { A: null, B: null, na: '', nb: '', ha: 0, hb: 0, modo: undefined, filtro: 'todo', ver: 'lista', tope: 50, juicio: {}, demo: true, r: null };
+const COL = ['fila', 'municipio', 'estacion', 'producto', 'precio', 'fecha'], GC = 'Gasolina corriente oxigenada';
+const DEMO_A = [COL,
+ ['1', 'SANTA MARTA', 'EDS MAMATOCO', GC, '8930', '2018-05-02'], ['2', 'Sta. Marta', 'EDS ARCAS RODADERO', GC, '8870', '2018-05-02'],
+ ['3', 'TARAIRA', 'EL SULTAN', GC, '19000', '2018-04-16'], ['4', 'CIENAGA', 'EDS LA TRONCAL', GC, '$8.990', '2018-05-03'],
+ ['5', 'PLATO', 'LA GRAN VIA', GC, '', '2018-05-03'], ['6', 'LETICIA', 'FARO DEL SUR', 'Gasolina corriente', '7900', '2015-04-04'],
+ ['7', 'LETICIA', 'FARO DEL SUR', GC, '7900', '2015-04-04'], ['8', 'RIOHACHA', 'EDS PELECHUA', GC, '6300', '4 de mayo de 2018'],
+ ['9', 'PIVIJAY', '7 DE AGOSTO No 1', GC, '90700', '2018-05-02'], ['10', 'FUNDACION', 'TAYRONA', GC, '8223', '2018-05-02'],
+ ['11', 'FUNDACION', 'TAYRONA', GC, '8223', '2018-05-02'], ['12', 'GUAMAL', 'EL NIÑO', GC, '8483', '2018-05-01']];
+const DEMO_B = DEMO_A.filter((_, i) => i !== 7 && i !== 11).map(f => [...f]);
+{ const p = (n, c, v) => DEMO_B.find(f => f[0] === n)[c] = v;
+  p('2', 1, 'SANTA MARTA'); p('3', 4, '8950'); p('4', 4, '8990'); p('5', 4, '8871'); p('8', 5, '2018-05-04'); p('9', 4, '9070'); p('12', 5, ''); }
+
+function calcular() {
+  $('err').hidden = true; $('res').innerHTML = '';
+  const demo = E.demo, a = demo ? DEMO_A : E.A && E.A[E.ha].filas, b = demo ? DEMO_B : E.B && E.B[E.hb].filas;
+  $('opt').hidden = demo || !(E.A && E.B);
+  if (!a || !b) { $('res').innerHTML = '<p class="mut" style="margin-top:20px">Falta el otro archivo para poder comparar.</p>'; return; }
+  try {
+    E.TA = tabla(a); E.TB = tabla(b); E.r = revisar(E.TA, E.TB, E.modo);
+    const r = E.r, op = r.llaves.map(l => [String(l[1]), `Por la columna «${l[3]}»`]).concat([['parecido', 'Por lo parecido de sus datos'], ['orden', 'Por el orden en que vienen']]);
+    $('modo').innerHTML = op.map(([v, t]) => `<option value="${v}"${v === String(r.modo) ? ' selected' : ''}>${esc(t)}</option>`).join('');
+    pintar();
+  } catch (x) { $('err').textContent = x.message; $('err').hidden = false; }
+}
+const valor = (v, vacioTxt) => vacio(v) ? `<em>${vacioTxt}</em>` : esc(v);
+const clave = x => [x.t, x.i ?? '', x.k ?? '', x.col].join('|');
+function item(x) {
+  const k = clave(x), q = E.juicio[k], fila = x.t === 'quito' || x.t === 'nueva';
+  return `<div class="it" data-t="${x.t}"><div><span class="tag">${TIPO[x.t]}</span><span class="q">${esc(x.fila)}${x.col ? ' · ' + esc(x.col) : ''}</span></div>
+<div class="v">${fila ? esc(x.t === 'quito' ? x.antes : x.despues) : `<del>${valor(x.antes, 'vacío')}</del> → ${valor(x.despues, 'vacío')}`}</div>
+${x.nota ? `<p class="n">${esc(x.nota)}</p>` : ''}
+${x.t === 'forma' ? '' : `<div class="j"><button type="button" class="ok" data-k="${esc(k)}" data-j="ok" aria-pressed="${q === 'ok'}">Está bien</button><button type="button" class="no" data-k="${esc(k)}" data-j="no" aria-pressed="${q === 'no'}">Está mal</button></div>`}</div>`;
+}
+function rejilla(L) {
+  const r = E.r, A = E.TA, B = E.TB, por = new Map(), nuevas = L.filter(x => x.t === 'nueva');
+  L.forEach(x => { if (x.t !== 'nueva') por.has(x.i) ? por.get(x.i).push(x) : por.set(x.i, [x]); });
+  const ids = [...por.keys()].sort((a, b) => a - b).slice(0, E.tope), fil = ids.map(i => {
+    const xs = por.get(i); if (xs[0].t === 'quito') return `<tr class="quito" data-t="quito">${A.filas[i].map(v => `<td>${esc(v)}</td>`).join('')}</tr>`;
+    return `<tr>${A.filas[i].map((v, c) => { const x = xs.find(y => y.a === c); return x ? `<td data-t="${x.t}"><del>${valor(v, 'vacío')}</del>${valor(x.despues, 'vacío')}</td>` : `<td>${esc(v)}</td>`; }).join('')}</tr>`;
+  }).concat(nuevas.slice(0, Math.max(0, E.tope - ids.length)).map(x => `<tr class="nueva" data-t="nueva">${A.cols.map((_, c) => { const p = r.par.find(y => y[0] === c); return `<td>${p ? esc(B.filas[x.k][p[1]]) : ''}</td>`; }).join('')}</tr>`));
+  return [`<div class="scroll" tabindex="0" role="region" aria-label="Filas con cambios"><table class="gr"><thead><tr>${A.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${fil.join('')}</tbody></table></div>`, por.size + nuevas.length];
+}
+function pintar() {
+  const r = E.r, c = {}; r.items.forEach(x => c[x.t] = (c[x.t] || 0) + 1);
+  const fondo = (c.cambio || 0) + (c.borro || 0) + (c.lleno || 0), quien = E.demo ? 'La IA del ejemplo' : 'La IA';
+  const filas = [c.quito && `quitó ${pl(c.quito, 'fila', 'filas')}`, c.nueva && `agregó ${pl(c.nueva, 'fila', 'filas')}`].filter(Boolean).join(' y ');
+  const orden = ['cambio', 'borro', 'lleno', 'quito', 'nueva', 'forma'].filter(t => c[t]);
+  if (E.filtro !== 'todo' && !c[E.filtro]) E.filtro = 'todo';
+  const L = r.items.filter(x => E.filtro === 'todo' ? x.t !== 'forma' : x.t === E.filtro).sort((a, b) => orden.indexOf(a.t) - orden.indexOf(b.t));
+  const rev = r.items.filter(x => x.t !== 'forma'), ok = rev.filter(x => E.juicio[clave(x)] === 'ok').length, no = rev.filter(x => E.juicio[clave(x)] === 'no').length;
+  let cuerpo, total;
+  if (E.ver === 'tabla') [cuerpo, total] = rejilla(L); else { cuerpo = L.slice(0, E.tope).map(item).join(''); total = L.length; }
+  $('res').innerHTML = `${E.demo ? '<p class="nota" style="margin-top:20px">Este es un ejemplo armado para que veas cómo funciona. No es la respuesta de ninguna IA. Carga tus dos archivos para revisar los tuyos.</p>' : ''}
+<p class="fig">${r.items.length ? `${quien} cambió ${pl(fondo, 'dato', 'datos')} de ${N(r.celdas)}${filas ? ` y ${filas}` : ''}` : 'Los dos archivos dicen lo mismo'}</p>
+<p>Esto te muestra qué cambió, pero no sabe si el valor nuevo es correcto. Eso lo decides tú.</p>
+${r.faltan.length ? `<p class="err">Faltan columnas en la respuesta: ${esc(r.faltan.join(', '))}. No pude comparar esos datos.</p>` : ''}
+${r.nuevas.length ? `<p class="mut">La respuesta trae columnas nuevas: ${esc(r.nuevas.join(', '))}.</p>` : ''}
+${r.modo === 'orden' && E.TA.filas.length !== E.TB.filas.length ? '<p class="err">Los archivos no tienen el mismo número de filas. Compararlos por orden puede mostrar cambios que no existen.</p>' : ''}
+${r.modo === 'parecido' ? '<p class="mut">Tus filas no tienen un número o código que las identifique, así que las uní por lo parecidas que son. Puede haber alguna mal unida.</p>' : ''}
+${orden.length ? `<div class="f" role="group" aria-label="Filtrar cambios"><button type="button" data-t="todo" data-f="todo" aria-pressed="${E.filtro === 'todo'}">Para revisar <b>${N(rev.length)}</b></button>${orden.map(t => `<button type="button" data-t="${t}" data-f="${t}" aria-pressed="${E.filtro === t}">${TIPO[t]} <b>${N(c[t])}</b></button>`).join('')}</div>
+<div class="bar"><button type="button" id="ver">${E.ver === 'lista' ? 'Ver en la tabla' : 'Ver como lista'}</button><button type="button" id="cop">Copiar la lista</button><span class="mut" id="av">${ok + no ? `Revisaste ${N(ok + no)} de ${N(rev.length)}: ${N(ok)} bien y ${N(no)} mal.` : ''}</span></div>${L.length ? cuerpo : '<p>No hay cambios de fondo. Solo cambió la forma de escribir algunos datos.</p>'}
+${total > E.tope ? `<p style="margin-top:12px"><button type="button" id="mas">Ver más (${N(total - E.tope)})</button></p>` : ''}` : ''}
+${r.cuentas.length ? `<h2>Cómo se movieron los promedios</h2><div class="scroll"><table><thead><tr><th>Columna</th><th class="num">Antes</th><th class="num">Después</th><th class="num">Vacíos</th></tr></thead><tbody>${r.cuentas.slice(0, 8).map(x => `<tr><td>${esc(x.c)}</td><td class="num">${M(x.a.m)}</td><td class="num">${M(x.b.m)}</td><td class="num">${N(x.a.v)} → ${N(x.b.v)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+async function cargar(l, f) {
+  if (!f) return;
+  if (E.demo) { E.demo = false; E.A = E.B = null; }
+  $('err').hidden = true;
+  try {
+    if (f.size > 40e6) throw Error('El archivo pesa más de 40 MB. Prueba con una parte.');
+    if (/\.xls$/i.test(f.name)) throw Error('Ese es un Excel antiguo (.xls). Guárdalo como .xlsx y vuelve a cargarlo.');
+    const buf = await f.arrayBuffer(), z = new Uint8Array(buf, 0, 2), H = z[0] === 80 && z[1] === 75 ? await leerXlsx(buf) : leerCsv(buf);
+    E[l.toUpperCase()] = H; E['h' + l] = 0; E.modo = undefined; E.filtro = 'todo'; E.tope = 50; E.juicio = {};
+    $('n' + l).textContent = f.name; $('l' + l).classList.add('on');
+    $('h' + l).innerHTML = H.map((h, i) => `<option value="${i}">${esc(h.nombre)}</option>`).join(''); $('lh' + l).hidden = H.length < 2;
+    calcular();
+  } catch (x) { E[l.toUpperCase()] = null; $('l' + l).classList.remove('on'); $('n' + l).textContent = 'Excel (.xlsx) o CSV'; $('res').innerHTML = ''; $('err').textContent = x instanceof TypeError || x instanceof RangeError ? 'No pude leer este archivo. Guárdalo de nuevo como .xlsx o .csv.' : x.message; $('err').hidden = false; }
+}
+for (const l of ['a', 'b']) {
+  const f = $('f' + l), c = $('l' + l);
+  f.onchange = () => { cargar(l, f.files[0]); f.value = ''; };
+  c.ondragover = e => { e.preventDefault(); c.classList.add('drag'); }; c.ondragleave = () => c.classList.remove('drag');
+  c.ondrop = e => { e.preventDefault(); c.classList.remove('drag'); cargar(l, e.dataTransfer.files[0]); };
+  $('h' + l).onchange = e => { E['h' + l] = +e.target.value; E.modo = undefined; E.juicio = {}; calcular(); };
+}
+$('modo').onchange = e => { E.modo = /^\d+$/.test(e.target.value) ? +e.target.value : e.target.value; E.juicio = {}; calcular(); };
+const copiar = async (t, b, el) => { try { await navigator.clipboard.writeText(t); el.textContent = b; } catch { el.textContent = 'No pude copiar. Selecciona el texto a mano.'; } };
+$('res').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.f) { E.filtro = b.dataset.f; E.tope = 50; pintar(); $('res').querySelector(`[data-f="${E.filtro}"]`).focus(); }
+  else if (b.dataset.j) { const k = b.dataset.k, j = b.dataset.j; E.juicio[k] === j ? delete E.juicio[k] : E.juicio[k] = j; pintar(); [...$('res').querySelectorAll('[data-k]')].find(x => x.dataset.k === k && x.dataset.j === j)?.focus({ preventScroll: true }); }
+  else if (b.id === 'ver') { E.ver = E.ver === 'lista' ? 'tabla' : 'lista'; E.tope = 50; pintar(); $('ver').focus(); }
+  else if (b.id === 'mas') { E.tope += 200; pintar(); }
+  else if (b.id === 'cop') { const t = s => { s = String(s).replace(/[\t\r\n]+/g, ' '); return /^[=+@-]/.test(s) && !limpio(s) ? "'" + s : s; };
+    copiar([['qué pasó', 'fila', 'columna', 'antes', 'después', 'nota', 'mi revisión'], ...E.r.items.map(x => [TIPO[x.t], x.fila, x.col, x.antes, x.despues, x.nota, { ok: 'bien', no: 'mal' }[E.juicio[clave(x)]] || ''])].map(f => f.map(t).join('\t')).join('\n'), 'Copiada. Pégala en Excel o Sheets.', $('av')); }
+};
+$('g').innerHTML = GUIA.map(x => `<li><div><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p><div class="par"><div><small>${esc(x.a)}</small>${esc(x.x)}</div><div><small>${esc(x.b)}</small>${esc(x.y)}</div></div></div></li>`).join('');
+$('pasos').innerHTML = PASOS.map(x => `<li><div><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></div></li>`).join('');
+$('ins2').textContent = INSTRUCCION;
+$('ins3').textContent = PROBADA;
+$('cp').onclick = () => copiar($('ins').textContent, 'Copiada', $('cp'));
+$('cp2').onclick = () => copiar($('ins2').textContent, 'Copiada', $('cp2'));
+const R = document.documentElement, tema = () => { $('tema').textContent = R.dataset.theme === 'light' ? 'Tema oscuro' : 'Tema claro'; };
+$('tema').onclick = () => { R.dataset.theme = R.dataset.theme === 'light' ? 'dark' : 'light'; tema(); }; tema();
+const ir = () => { const g = location.hash === '#guia'; $('v-guia').hidden = !g; $('v-revisor').hidden = g; document.querySelectorAll('nav a').forEach(a => (a.hash === '#guia') === g ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); };
+addEventListener('hashchange', () => { ir(); scrollTo(0, 0); }); ir();
+calcular();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisor de datos con IA</title>
+<meta name="claude:search" content="Herramienta para comparar un archivo de datos original con el que devolvió una IA. Muestra en colores cada dato que cambió, se borró o apareció, y las filas que se fueron. Lee Excel y CSV en el navegador, sin subirlos. Trae una guía de 8 cuidados para limpiar datos con IA. También: comparador de Excel, diff de tablas, auditor de limpieza de datos.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&family=Space+Grotesk:wght@600;700&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0A0E1A;--s1:#0F1729;--s2:#18233C;--bd:rgba(255,255,255,.12);--title:#F9FAFB;--ink:#E5E7EB;--mut:#9CA3AF;--acc:#2563EB;--kpi:#22D3EE;
+--cambio:#F59E0B;--borro:#FB7185;--lleno:#22D3EE;--forma:#9CA3AF;--quito:#FB7185;--nueva:#60A5FA;--ok:#34D399;--mal:#FB7185;
+--h:'Space Grotesk',Inter,system-ui,sans-serif;--m:'JetBrains Mono',ui-monospace,monospace;--g:linear-gradient(135deg,#1E40AF,#2563EB 50%,#06B6D4)}
+:root[data-theme=light]{color-scheme:light;--bg:#F3F6FB;--s1:#fff;--s2:#E9EFF8;--bd:rgba(15,23,42,.16);--title:#0B1220;--ink:#1E293B;--mut:#566377;--kpi:#1D4ED8;
+--cambio:#B45309;--borro:#BE123C;--lleno:#0E7490;--forma:#566377;--quito:#BE123C;--nueva:#1D4ED8;--ok:#047857;--mal:#BE123C}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.w{max-width:1120px;margin:auto;padding-inline:max(16px,4vw)}
+header{display:flex;align-items:center;gap:12px;padding-block:14px}
+.logo{width:44px;height:44px;border-radius:12px;background:var(--g);display:grid;place-items:center;flex:none}
+.logo::before{content:"";width:28px;height:20px;background:#fff;-webkit-mask:url(data:image/png;base64,__LOGO__) center/contain no-repeat;mask:url(data:image/png;base64,__LOGO__) center/contain no-repeat}
+header b{font:600 16px/1.2 var(--h);color:var(--title);flex:1}
+header small{display:block;font:400 13px/1.3 Inter,sans-serif;color:var(--mut)}
+button,select,.file{font:500 16px/1.2 Inter,sans-serif;color:var(--ink);background:var(--s2);border:1px solid var(--bd);border-radius:9px;min-height:44px;padding:10px 14px;cursor:pointer}
+select{width:100%}
+:focus-visible,.file:focus-within{outline:3px solid var(--kpi);outline-offset:2px}
+.pri{background:var(--acc);border-color:var(--acc);color:#fff}
+nav{display:flex;gap:4px;border-bottom:1px solid var(--bd)}
+nav a{padding:12px 14px;color:var(--mut);text-decoration:none;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav a[aria-current]{color:var(--title);border-color:var(--kpi)}
+h1{font:700 clamp(28px,5vw,42px)/1.08 var(--h);color:var(--title);margin:28px 0 10px;text-wrap:balance}
+h2{font:700 clamp(20px,3vw,26px)/1.2 var(--h);color:var(--title);margin:36px 0 12px;text-wrap:balance}
+h3{font:600 19px/1.25 var(--h);color:var(--title);margin:0 0 6px}
+p{margin:0 0 12px;max-width:66ch}
+.mut{color:var(--mut)}
+.up{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0 12px}
+.file{display:block;position:relative;border:2px dashed var(--bd);border-radius:12px;background:var(--s1);padding:18px;line-height:1.4}
+.file.on,.file.drag{border-style:solid;border-color:var(--kpi)}
+.file input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
+.file strong{display:block;font:600 17px/1.3 var(--h);color:var(--title)}
+.file span{font-size:14px;color:var(--mut);overflow-wrap:anywhere}
+.opt{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-bottom:12px}
+.opt label{font-size:14px;color:var(--mut)}.opt select{margin-top:4px}
+.err{border:1px solid var(--borro);border-radius:12px;padding:12px 14px;color:var(--title)}
+.res{border-top:1px solid var(--bd);margin-top:20px}
+.fig{font:700 clamp(24px,4.4vw,36px)/1.15 var(--h);color:var(--title);margin:24px 0 8px;text-wrap:balance}
+.fig i{font:700 1em var(--m);font-style:normal;color:var(--kpi);letter-spacing:-.03em}
+.f{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0}
+.f button{display:flex;gap:8px;align-items:center;background:var(--s1);font-size:15px}
+.f button[aria-pressed=true]{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c)}
+.f button::before,.tag::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--c);flex:none}
+.f b{font:700 16px var(--m);color:var(--title)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.it{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 16px;padding:14px 0;border-top:1px solid var(--bd)}
+.it .q{font-size:14px;color:var(--mut)}
+.tag{display:inline-flex;align-items:center;gap:7px;color:var(--c);font-weight:600;margin-right:8px}
+.v{font:500 16px/1.5 var(--m);overflow-wrap:anywhere;color:var(--title)}
+.v del{color:var(--mut);text-decoration-thickness:1px}
+.v em{font-style:normal;color:var(--mut)}
+.it .n{font-size:15px;margin:0}
+.j{display:flex;gap:6px;grid-row:1/span 3;grid-column:2;align-self:center}
+.j button{background:var(--s1);font-size:15px;padding:10px 12px}
+.j button[aria-pressed=true]{color:var(--bg);background:var(--c);border-color:var(--c)}
+.scroll{overflow-x:auto;border:1px solid var(--bd);border-radius:12px;background:var(--s1)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+th{font-weight:600;color:var(--mut);white-space:nowrap}
+.gr td{font-family:var(--m);white-space:nowrap}
+.gr td[data-t]{box-shadow:inset 0 0 0 2px var(--c);color:var(--title)}
+.gr td del{display:block;color:var(--mut)}
+.gr tr.quito td,.gr tr.nueva td{color:var(--c)}.gr tr.quito td{text-decoration:line-through}
+.num{font-family:var(--m);text-align:right}
+[data-t=cambio]{--c:var(--cambio)}[data-t=borro]{--c:var(--borro)}[data-t=lleno]{--c:var(--lleno)}[data-t=forma]{--c:var(--forma)}[data-t=quito]{--c:var(--quito)}[data-t=nueva]{--c:var(--nueva)}[data-t=todo]{--c:var(--kpi)}
+.ok{--c:var(--ok)}.no{--c:var(--mal)}
+.nota{background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:14px 16px;margin:16px 0}
+.nota p:last-child{margin:0}
+.g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;list-style:none;padding:0;margin:24px 0;counter-reset:n}
+.g li{border-top:1px solid var(--bd);padding:20px 0;display:grid;grid-template-columns:36px minmax(0,1fr);gap:0 12px;counter-increment:n}
+.g li::before{content:counter(n);font:700 26px/1 var(--m);color:var(--kpi)}
+.par{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:4px}
+.par div{background:var(--s1);border:1px solid var(--bd);border-radius:9px;padding:8px 12px;font:500 15px/1.4 var(--m);color:var(--title);overflow-wrap:anywhere}
+.par small{display:block;font:400 13px/1.4 Inter,sans-serif;color:var(--mut)}
+pre{white-space:pre-wrap;background:var(--s1);border:1px solid var(--bd);border-radius:12px;padding:16px;font:500 15px/1.6 var(--m);margin:12px 0;overflow-wrap:anywhere}
+a{color:var(--kpi)}
+footer{border-top:1px solid var(--bd);margin-top:48px;padding-block:20px 40px;font-size:14px;color:var(--mut)}
+@media(max-width:640px){.it{grid-template-columns:minmax(0,1fr)}.j{grid-row:auto;grid-column:1}.j button{flex:1}.g{grid-template-columns:minmax(0,1fr)}.file{padding:14px}.f button{flex:1 1 44%}}
+</style>
+</head>
+<body>
+<div class="w">
+<header><span class="logo" role="img" aria-label="Logo DM"></span><b>Daniel Molina<small>Del dato a la IA · Proyecto 0</small></b><button id="tema" type="button">Tema claro</button></header>
+<nav aria-label="Secciones"><a href="#revisor">Revisor</a><a href="#guia">Guía</a></nav>
+
+<main id="v-revisor">
+<h1>¿Qué cambió la IA en tus datos?</h1>
+<p>Carga tu archivo original y el que te devolvió la IA. Verás cada dato que cambió, se borró o apareció.</p>
+<p class="mut">Tus archivos no se suben: todo pasa dentro de tu navegador.</p>
+<div class="up">
+<label class="file" id="la"><strong>1. Tu archivo original</strong><span id="na">Excel (.xlsx) o CSV</span><input id="fa" type="file" accept=".xlsx,.csv,.tsv,.txt"></label>
+<label class="file" id="lb"><strong>2. El que te dio la IA</strong><span id="nb">Excel (.xlsx) o CSV</span><input id="fb" type="file" accept=".xlsx,.csv,.tsv,.txt"></label>
+</div>
+<div class="opt" id="opt" hidden>
+<label id="lha">Hoja del original<select id="ha"></select></label>
+<label id="lhb">Hoja de la IA<select id="hb"></select></label>
+<label>¿Cómo reconozco cada fila?<select id="modo"></select></label>
+</div>
+<p id="err" class="err" role="alert" hidden></p>
+<section class="res" id="res" aria-live="polite"></section>
+</main>
+
+<main id="v-guia" hidden>
+<h1>Cómo limpiar datos con IA: 6 pasos y 8 cuidados</h1>
+<p>La IA ahorra horas de trabajo, pero también puede cambiar algo que estaba bien. Primero, el paso a paso que sigo. Después, los cuidados que te ayudan a notar lo que la IA cambió. Varios ejemplos salen de una base real de precios de gasolina en Colombia.</p>
+<p><a href="#paso3" onclick="document.getElementById('paso3').scrollIntoView();return false">Ir a la instrucción para copiar ↓</a></p>
+<h2>El paso a paso</h2>
+<ol class="g pasos" id="pasos"></ol>
+<h2>Los 8 cuidados</h2>
+<ol class="g" id="g"></ol>
+<h2>Para pedir el diagnóstico (paso 2)</h2>
+<p>Esta no cambia nada: solo te dice qué ve y espera tu aprobación. No la medí en la prueba.</p>
+<button class="pri" id="cp" type="button">Copiar la instrucción</button>
+<pre id="ins">Voy a pasarte una base de datos. Primero revísala, sin cambiar nada.
+1. Dime los problemas que ves en cada columna, con ejemplos.
+2. Usa solo lo que está en la tabla. No completes con lo que sabes de otra parte.
+3. Si un dato falta, déjalo vacío.
+4. Si un valor es raro, márcalo. No lo borres ni lo cambies.
+5. Si dos filas se parecen, dime cuáles son y en qué se diferencian. No las borres.
+6. Si un punto, una coma o una fecha se puede leer de dos maneras, pregúntame.
+Propón los cambios y espera mi aprobación. Al final entrégame el archivo con las mismas columnas y una lista con la fila, el valor de antes, el de después y el motivo.</pre>
+<h2 id="paso3">La instrucción para limpiar (paso 3)</h2>
+<p>Esta es la que probé con ChatGPT, Gemini y Claude sobre la misma base de combustibles, tres vueltas por IA. Ninguna dañó datos buenos ni rellenó los precios que faltaban. Pero todas dejaron sin corregir 8 precios que marcaron para revisar: por eso el paso 4. Es un resultado de esta muestra y de estas sesiones, no una garantía.</p>
+<p><b>Versión adaptada para cualquier base.</b> Cambié la primera frase y la regla 5, para que no se pierdan decimales ni unidades. Esta versión no la medí.</p>
+<button class="pri" id="cp2" type="button">Copiar la versión adaptada</button>
+<pre id="ins2"></pre>
+<details><summary>Ver el texto exacto que usé en la prueba</summary><pre id="ins3"></pre></details>
+<h2>De dónde sale</h2>
+<p>Los precios son del <a href="https://www.datos.gov.co/Econom-a-y-Finanzas/Precios-Combustibles-2017-1-/x6id-4v3g/about_data">Ministerio de Minas y Energía</a>, con datos hasta mayo de 2018 y licencia CC BY-SA 4.0. En 2022, Vaupés tuvo la gasolina corriente más cara del país, según <a href="https://www.elpais.com.co/economia/vaupes-y-guainia-son-los-departamentos-con-la-gasolina-mas-cara-del-pais.html">El País</a>.</p>
+<p>El estudio del cuidado 3 es <a href="https://arxiv.org/abs/2611.08106">Cleaning or Recalling?</a>, de noviembre de 2026. Usó bases de prueba y todavía no pasa por revisión de otros científicos. Contar antes y pedir primero el diagnóstico también lo recomienda <a href="https://www.coderhouse.com/co/coderlibrary/como-limpiar-datos-con-ia-excel-google-sheets-prompts">Coderhouse</a>.</p>
+</main>
+<footer>Hecho por Daniel Molina con ayuda de Claude. El revisor compara; la decisión es tuya.</footer>
+</div>
+<script>
+__CORE__
+</script>
+<script>
+__GUIA__
+</script>
+<script>
+{
+const $ = i => document.getElementById(i), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const TIPO = { cambio: 'Cambió el valor', borro: 'Borró un dato', lleno: 'Llenó un vacío', quito: 'Quitó una fila', nueva: 'Agregó una fila', forma: 'Solo cambió la forma' };
+const N = x => x.toLocaleString('es-CO'), M = x => x.toLocaleString('es-CO', { maximumFractionDigits: 2 }), pl = (n, a, b) => `<i>${N(n)}</i> ${n === 1 ? a : b}`;
+const E = { A: null, B: null, na: '', nb: '', ha: 0, hb: 0, modo: undefined, filtro: 'todo', ver: 'lista', tope: 50, juicio: {}, demo: true, r: null };
+const COL = ['fila', 'municipio', 'estacion', 'producto', 'precio', 'fecha'], GC = 'Gasolina corriente oxigenada';
+const DEMO_A = [COL,
+ ['1', 'SANTA MARTA', 'EDS MAMATOCO', GC, '8930', '2018-05-02'], ['2', 'Sta. Marta', 'EDS ARCAS RODADERO', GC, '8870', '2018-05-02'],
+ ['3', 'TARAIRA', 'EL SULTAN', GC, '19000', '2018-04-16'], ['4', 'CIENAGA', 'EDS LA TRONCAL', GC, '$8.990', '2018-05-03'],
+ ['5', 'PLATO', 'LA GRAN VIA', GC, '', '2018-05-03'], ['6', 'LETICIA', 'FARO DEL SUR', 'Gasolina corriente', '7900', '2015-04-04'],
+ ['7', 'LETICIA', 'FARO DEL SUR', GC, '7900', '2015-04-04'], ['8', 'RIOHACHA', 'EDS PELECHUA', GC, '6300', '4 de mayo de 2018'],
+ ['9', 'PIVIJAY', '7 DE AGOSTO No 1', GC, '90700', '2018-05-02'], ['10', 'FUNDACION', 'TAYRONA', GC, '8223', '2018-05-02'],
+ ['11', 'FUNDACION', 'TAYRONA', GC, '8223', '2018-05-02'], ['12', 'GUAMAL', 'EL NIÑO', GC, '8483', '2018-05-01']];
+const DEMO_B = DEMO_A.filter((_, i) => i !== 7 && i !== 11).map(f => [...f]);
+{ const p = (n, c, v) => DEMO_B.find(f => f[0] === n)[c] = v;
+  p('2', 1, 'SANTA MARTA'); p('3', 4, '8950'); p('4', 4, '8990'); p('5', 4, '8871'); p('8', 5, '2018-05-04'); p('9', 4, '9070'); p('12', 5, ''); }
+
+function calcular() {
+  $('err').hidden = true; $('res').innerHTML = '';
+  const demo = E.demo, a = demo ? DEMO_A : E.A && E.A[E.ha].filas, b = demo ? DEMO_B : E.B && E.B[E.hb].filas;
+  $('opt').hidden = demo || !(E.A && E.B);
+  if (!a || !b) { $('res').innerHTML = '<p class="mut" style="margin-top:20px">Falta el otro archivo para poder comparar.</p>'; return; }
+  try {
+    E.TA = tabla(a); E.TB = tabla(b); E.r = revisar(E.TA, E.TB, E.modo);
+    const r = E.r, op = r.llaves.map(l => [String(l[1]), `Por la columna «${l[3]}»`]).concat([['parecido', 'Por lo parecido de sus datos'], ['orden', 'Por el orden en que vienen']]);
+    $('modo').innerHTML = op.map(([v, t]) => `<option value="${v}"${v === String(r.modo) ? ' selected' : ''}>${esc(t)}</option>`).join('');
+    pintar();
+  } catch (x) { $('err').textContent = x.message; $('err').hidden = false; }
+}
+const valor = (v, vacioTxt) => vacio(v) ? `<em>${vacioTxt}</em>` : esc(v);
+const clave = x => [x.t, x.i ?? '', x.k ?? '', x.col].join('|');
+function item(x) {
+  const k = clave(x), q = E.juicio[k], fila = x.t === 'quito' || x.t === 'nueva';
+  return `<div class="it" data-t="${x.t}"><div><span class="tag">${TIPO[x.t]}</span><span class="q">${esc(x.fila)}${x.col ? ' · ' + esc(x.col) : ''}</span></div>
+<div class="v">${fila ? esc(x.t === 'quito' ? x.antes : x.despues) : `<del>${valor(x.antes, 'vacío')}</del> → ${valor(x.despues, 'vacío')}`}</div>
+${x.nota ? `<p class="n">${esc(x.nota)}</p>` : ''}
+${x.t === 'forma' ? '' : `<div class="j"><button type="button" class="ok" data-k="${esc(k)}" data-j="ok" aria-pressed="${q === 'ok'}">Está bien</button><button type="button" class="no" data-k="${esc(k)}" data-j="no" aria-pressed="${q === 'no'}">Está mal</button></div>`}</div>`;
+}
+function rejilla(L) {
+  const r = E.r, A = E.TA, B = E.TB, por = new Map(), nuevas = L.filter(x => x.t === 'nueva');
+  L.forEach(x => { if (x.t !== 'nueva') por.has(x.i) ? por.get(x.i).push(x) : por.set(x.i, [x]); });
+  const ids = [...por.keys()].sort((a, b) => a - b).slice(0, E.tope), fil = ids.map(i => {
+    const xs = por.get(i); if (xs[0].t === 'quito') return `<tr class="quito" data-t="quito">${A.filas[i].map(v => `<td>${esc(v)}</td>`).join('')}</tr>`;
+    return `<tr>${A.filas[i].map((v, c) => { const x = xs.find(y => y.a === c); return x ? `<td data-t="${x.t}"><del>${valor(v, 'vacío')}</del>${valor(x.despues, 'vacío')}</td>` : `<td>${esc(v)}</td>`; }).join('')}</tr>`;
+  }).concat(nuevas.slice(0, Math.max(0, E.tope - ids.length)).map(x => `<tr class="nueva" data-t="nueva">${A.cols.map((_, c) => { const p = r.par.find(y => y[0] === c); return `<td>${p ? esc(B.filas[x.k][p[1]]) : ''}</td>`; }).join('')}</tr>`));
+  return [`<div class="scroll" tabindex="0" role="region" aria-label="Filas con cambios"><table class="gr"><thead><tr>${A.cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>${fil.join('')}</tbody></table></div>`, por.size + nuevas.length];
+}
+function pintar() {
+  const r = E.r, c = {}; r.items.forEach(x => c[x.t] = (c[x.t] || 0) + 1);
+  const fondo = (c.cambio || 0) + (c.borro || 0) + (c.lleno || 0), quien = E.demo ? 'La IA del ejemplo' : 'La IA';
+  const filas = [c.quito && `quitó ${pl(c.quito, 'fila', 'filas')}`, c.nueva && `agregó ${pl(c.nueva, 'fila', 'filas')}`].filter(Boolean).join(' y ');
+  const orden = ['cambio', 'borro', 'lleno', 'quito', 'nueva', 'forma'].filter(t => c[t]);
+  if (E.filtro !== 'todo' && !c[E.filtro]) E.filtro = 'todo';
+  const L = r.items.filter(x => E.filtro === 'todo' ? x.t !== 'forma' : x.t === E.filtro).sort((a, b) => orden.indexOf(a.t) - orden.indexOf(b.t));
+  const rev = r.items.filter(x => x.t !== 'forma'), ok = rev.filter(x => E.juicio[clave(x)] === 'ok').length, no = rev.filter(x => E.juicio[clave(x)] === 'no').length;
+  let cuerpo, total;
+  if (E.ver === 'tabla') [cuerpo, total] = rejilla(L); else { cuerpo = L.slice(0, E.tope).map(item).join(''); total = L.length; }
+  $('res').innerHTML = `${E.demo ? '<p class="nota" style="margin-top:20px">Este es un ejemplo armado para que veas cómo funciona. No es la respuesta de ninguna IA. Carga tus dos archivos para revisar los tuyos.</p>' : ''}
+<p class="fig">${r.items.length ? `${quien} cambió ${pl(fondo, 'dato', 'datos')} de ${N(r.celdas)}${filas ? ` y ${filas}` : ''}` : 'Los dos archivos dicen lo mismo'}</p>
+<p>Esto te muestra qué cambió, pero no sabe si el valor nuevo es correcto. Eso lo decides tú.</p>
+${r.faltan.length ? `<p class="err">Faltan columnas en la respuesta: ${esc(r.faltan.join(', '))}. No pude comparar esos datos.</p>` : ''}
+${r.nuevas.length ? `<p class="mut">La respuesta trae columnas nuevas: ${esc(r.nuevas.join(', '))}.</p>` : ''}
+${r.modo === 'orden' && E.TA.filas.length !== E.TB.filas.length ? '<p class="err">Los archivos no tienen el mismo número de filas. Compararlos por orden puede mostrar cambios que no existen.</p>' : ''}
+${r.modo === 'parecido' ? '<p class="mut">Tus filas no tienen un número o código que las identifique, así que las uní por lo parecidas que son. Puede haber alguna mal unida.</p>' : ''}
+${orden.length ? `<div class="f" role="group" aria-label="Filtrar cambios"><button type="button" data-t="todo" data-f="todo" aria-pressed="${E.filtro === 'todo'}">Para revisar <b>${N(rev.length)}</b></button>${orden.map(t => `<button type="button" data-t="${t}" data-f="${t}" aria-pressed="${E.filtro === t}">${TIPO[t]} <b>${N(c[t])}</b></button>`).join('')}</div>
+<div class="bar"><button type="button" id="ver">${E.ver === 'lista' ? 'Ver en la tabla' : 'Ver como lista'}</button><button type="button" id="cop">Copiar la lista</button><span class="mut" id="av">${ok + no ? `Revisaste ${N(ok + no)} de ${N(rev.length)}: ${N(ok)} bien y ${N(no)} mal.` : ''}</span></div>${L.length ? cuerpo : '<p>No hay cambios de fondo. Solo cambió la forma de escribir algunos datos.</p>'}
+${total > E.tope ? `<p style="margin-top:12px"><button type="button" id="mas">Ver más (${N(total - E.tope)})</button></p>` : ''}` : ''}
+${r.cuentas.length ? `<h2>Cómo se movieron los promedios</h2><div class="scroll"><table><thead><tr><th>Columna</th><th class="num">Antes</th><th class="num">Después</th><th class="num">Vacíos</th></tr></thead><tbody>${r.cuentas.slice(0, 8).map(x => `<tr><td>${esc(x.c)}</td><td class="num">${M(x.a.m)}</td><td class="num">${M(x.b.m)}</td><td class="num">${N(x.a.v)} → ${N(x.b.v)}</td></tr>`).join('')}</tbody></table></div>` : ''}`;
+}
+async function cargar(l, f) {
+  if (!f) return;
+  if (E.demo) { E.demo = false; E.A = E.B = null; }
+  $('err').hidden = true;
+  try {
+    if (f.size > 40e6) throw Error('El archivo pesa más de 40 MB. Prueba con una parte.');
+    if (/\.xls$/i.test(f.name)) throw Error('Ese es un Excel antiguo (.xls). Guárdalo como .xlsx y vuelve a cargarlo.');
+    const buf = await f.arrayBuffer(), z = new Uint8Array(buf, 0, 2), H = z[0] === 80 && z[1] === 75 ? await leerXlsx(buf) : leerCsv(buf);
+    E[l.toUpperCase()] = H; E['h' + l] = 0; E.modo = undefined; E.filtro = 'todo'; E.tope = 50; E.juicio = {};
+    $('n' + l).textContent = f.name; $('l' + l).classList.add('on');
+    $('h' + l).innerHTML = H.map((h, i) => `<option value="${i}">${esc(h.nombre)}</option>`).join(''); $('lh' + l).hidden = H.length < 2;
+    calcular();
+  } catch (x) { E[l.toUpperCase()] = null; $('l' + l).classList.remove('on'); $('n' + l).textContent = 'Excel (.xlsx) o CSV'; $('res').innerHTML = ''; $('err').textContent = x instanceof TypeError || x instanceof RangeError ? 'No pude leer este archivo. Guárdalo de nuevo como .xlsx o .csv.' : x.message; $('err').hidden = false; }
+}
+for (const l of ['a', 'b']) {
+  const f = $('f' + l), c = $('l' + l);
+  f.onchange = () => { cargar(l, f.files[0]); f.value = ''; };
+  c.ondragover = e => { e.preventDefault(); c.classList.add('drag'); }; c.ondragleave = () => c.classList.remove('drag');
+  c.ondrop = e => { e.preventDefault(); c.classList.remove('drag'); cargar(l, e.dataTransfer.files[0]); };
+  $('h' + l).onchange = e => { E['h' + l] = +e.target.value; E.modo = undefined; E.juicio = {}; calcular(); };
+}
+$('modo').onchange = e => { E.modo = /^\d+$/.test(e.target.value) ? +e.target.value : e.target.value; E.juicio = {}; calcular(); };
+const copiar = async (t, b, el) => { try { await navigator.clipboard.writeText(t); el.textContent = b; } catch { el.textContent = 'No pude copiar. Selecciona el texto a mano.'; } };
+$('res').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return;
+  if (b.dataset.f) { E.filtro = b.dataset.f; E.tope = 50; pintar(); $('res').querySelector(`[data-f="${E.filtro}"]`).focus(); }
+  else if (b.dataset.j) { const k = b.dataset.k, j = b.dataset.j; E.juicio[k] === j ? delete E.juicio[k] : E.juicio[k] = j; pintar(); [...$('res').querySelectorAll('[data-k]')].find(x => x.dataset.k === k && x.dataset.j === j)?.focus({ preventScroll: true }); }
+  else if (b.id === 'ver') { E.ver = E.ver === 'lista' ? 'tabla' : 'lista'; E.tope = 50; pintar(); $('ver').focus(); }
+  else if (b.id === 'mas') { E.tope += 200; pintar(); }
+  else if (b.id === 'cop') { const t = s => { s = String(s).replace(/[\t\r\n]+/g, ' '); return /^[=+@-]/.test(s) && !limpio(s) ? "'" + s : s; };
+    copiar([['qué pasó', 'fila', 'columna', 'antes', 'después', 'nota', 'mi revisión'], ...E.r.items.map(x => [TIPO[x.t], x.fila, x.col, x.antes, x.despues, x.nota, { ok: 'bien', no: 'mal' }[E.juicio[clave(x)]] || ''])].map(f => f.map(t).join('\t')).join('\n'), 'Copiada. Pégala en Excel o Sheets.', $('av')); }
+};
+$('g').innerHTML = GUIA.map(x => `<li><div><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p><div class="par"><div><small>${esc(x.a)}</small>${esc(x.x)}</div><div><small>${esc(x.b)}</small>${esc(x.y)}</div></div></div></li>`).join('');
+$('pasos').innerHTML = PASOS.map(x => `<li><div><h3>${esc(x.h)}</h3><p>${esc(x.p)}</p></div></li>`).join('');
+$('ins2').textContent = INSTRUCCION;
+$('ins3').textContent = PROBADA;
+$('cp').onclick = () => copiar($('ins').textContent, 'Copiada', $('cp'));
+$('cp2').onclick = () => copiar($('ins2').textContent, 'Copiada', $('cp2'));
+const R = document.documentElement, tema = () => { $('tema').textContent = R.dataset.theme === 'light' ? 'Tema oscuro' : 'Tema claro'; };
+$('tema').onclick = () => { R.dataset.theme = R.dataset.theme === 'light' ? 'dark' : 'light'; tema(); }; tema();
+const ir = () => { const g = location.hash === '#guia'; $('v-guia').hidden = !g; $('v-revisor').hidden = g; document.querySelectorAll('nav a').forEach(a => (a.hash === '#guia') === g ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')); };
+addEventListener('hashchange', () => { ir(); scrollTo(0, 0); }); ir();
+calcular();
+}
+</script>
+</body>
+</html>

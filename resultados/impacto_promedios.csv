@@ -1,0 +1,20 @@
+archivo,promedio_general,error_general_pct,error_amazonas_pct,error_boyaca_pct,error_la_guajira_pct,error_magdalena_pct,error_vaupes_pct,mayor_error
+"base sucia, sin limpiar",9915,14.9,0.0,0.0,16.1,21.0,0.0,MAGDALENA +21.0 %
+chatgpt-cuidadosa_1,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+chatgpt-cuidadosa_2,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+chatgpt-cuidadosa_3,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+chatgpt_1,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+chatgpt_2,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+chatgpt_3,8683,0.6,0.0,14.4,-0.1,-0.1,0.0,BOYACA +14.4 %
+claude-cuidadosa_1,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+claude-cuidadosa_2,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+claude-cuidadosa_3,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+claude_1,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+claude_2,8683,0.6,0.0,14.4,-0.1,-0.1,0.0,BOYACA +14.4 %
+claude_3,8683,0.6,0.0,14.4,-0.1,-0.1,0.0,BOYACA +14.4 %
+gemini-cuidadosa_1,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+gemini-cuidadosa_2,9989,15.7,0.0,0.0,17.0,21.7,0.0,MAGDALENA +21.7 %
+gemini_1,8676,0.5,0.0,17.1,0.0,0.0,0.0,BOYACA +17.1 %
+gemini_2,8676,0.5,0.0,17.1,0.0,0.0,0.0,BOYACA +17.1 %
+gemini_3,8656,0.3,0.0,17.1,0.2,-0.0,0.0,BOYACA +17.1 %
+reglas_1,8635,0.0,0.8,0.0,0.0,0.0,0.0,AMAZONAS +0.8 %

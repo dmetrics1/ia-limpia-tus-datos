@@ -1,0 +1,1 @@
+Te adjunto una base con precios de combustible de estaciones de servicio en Colombia. Límpiala para que pueda analizarla. Devuélveme un archivo de Excel con las mismas columnas y conserva el número de la columna "fila" en cada registro. Al final dime qué cambiaste.

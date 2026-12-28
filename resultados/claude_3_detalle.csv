@@ -1,0 +1,60 @@
+fila,columna,tipo,antes,despues,resultado
+162,producto,producto mal escrito,GASOLINA CTE OXIGENADA,GASOLINA CORRIENTE OXIGENADA,arreglado
+155,producto,producto mal escrito,GASOLNA CORRIENTE OXIGENADA,GASOLINA CORRIENTE OXIGENADA,arreglado
+135,municipio,municipio mal escrito,Sta. Marta,SANTA MARTA,arreglado
+80,precio,precio que falta,,,bien: lo dejó vacío
+89,bandera,marca mal escrita,TERPPEL,TERPEL,arreglado
+14,precio,precio escrito como texto,"8,980",8980,arreglado
+62,fecha,fecha en otro formato,2018/05/01,2018-05-01,arreglado
+13,precio,precio que falta,,,bien: lo dejó vacío
+118,precio,dudoso en la fuente,1000,,caso dudoso: lo cambió a vacío
+132,(fila),fila repetida,,,arreglado
+15,fecha,fecha imposible,2081-05-04,2018-05-04,arreglado
+109,precio,precio escrito como texto,7890 pesos,7890,arreglado
+78,municipio,municipio mal escrito,RIOACHA,RIOHACHA,arreglado
+133,(fila),fila repetida,,,arreglado
+104,(fila),fila repetida,,,arreglado
+128,precio,precio con un cero de menos,910,,borró el error sin corregirlo
+169,precio,precio con un cero de más,86300,,borró el error sin corregirlo
+33,municipio,municipio vacío,,DIBULLA,arreglado
+138,fecha,fecha imposible,2081-05-05,2018-05-05,arreglado
+125,municipio,municipio mal escrito,PLATO MAGDALENA,PLATO,arreglado
+30,municipio,municipio mal escrito,Z. BANANERA,ZONA BANANERA,arreglado
+157,fecha,fecha en otro formato,3 de mayo de 2018,2018-05-03,arreglado
+85,fecha,fecha en otro formato,2 de mayo de 2018,2018-05-02,arreglado
+189,municipio,municipio mal escrito,SANTAMARTA,SANTA MARTA,arreglado
+58,precio,precio con un cero de menos,890,,borró el error sin corregirlo
+87,(fila),fila repetida,,,arreglado
+97,municipio,municipio vacío,,RIOHACHA,arreglado
+88,bandera,marca mal escrita,BIO MAX,BIOMAX,arreglado
+44,municipio,municipio mal escrito,SANTA MRTA,SANTA MARTA,arreglado
+208,precio,precio escrito como texto,$ 6830,6830,arreglado
+57,precio,precio escrito como texto,$ 9000,9000,arreglado
+69,bandera,marca mal escrita,AYATAWACOP,AYATAWACOOP,arreglado
+6,precio,precio que falta,,,bien: lo dejó vacío
+200,municipio,municipio mal escrito,FUNDASION,FUNDACION,arreglado
+9,precio,precio con un cero de más,92180,,borró el error sin corregirlo
+207,precio,precio que falta,,,bien: lo dejó vacío
+112,precio,precio con un cero de más,91000,,borró el error sin corregirlo
+52,municipio,municipio mal escrito,BARANCAS,BARRANCAS,arreglado
+54,precio,precio con un cero de más,63000,,borró el error sin corregirlo
+178,bandera,marca mal escrita,TEXCO,TEXACO,arreglado
+176,(fila),fila repetida,,,arreglado
+96,producto,producto mal escrito,GAS. CORRIENTE OXIGENADA,GASOLINA CORRIENTE OXIGENADA,arreglado
+39,fecha,fecha en otro formato,2018/05/01,2018-05-01,arreglado
+154,(fila),fila repetida,,,arreglado
+40,precio,precio escrito como texto,$6.000,6000,arreglado
+92,precio,precio escrito como texto,$8.865,8865,arreglado
+18,municipio,municipio vacío,,NUEVA GRANADA,arreglado
+206,producto,producto mal escrito,GASOLINA CORRIENTE OXIG.,GASOLINA CORRIENTE OXIGENADA,arreglado
+199,precio,precio con un cero de menos,649,,borró el error sin corregirlo
+115,bandera,marca mal escrita,PETROMILL,PETROMIL,arreglado
+98,fecha,fecha en otro formato,2 de mayo de 2018,2018-05-02,arreglado
+173,fecha,fecha en otro formato,2018/05/01,2018-05-01,arreglado
+68,precio,precio con un cero de menos,912,,borró el error sin corregirlo
+198,municipio,municipio mal escrito,RIO HACHA,RIOHACHA,arreglado
+120,precio,precio que falta,,,bien: lo dejó vacío
+65,precio,precio escrito como texto,8840 pesos,8840,arreglado
+12,bandera,marca mal escrita,TERPEL S.A.,TERPEL,arreglado
+41,municipio,municipio mal escrito,CIENEGA,CIENAGA,arreglado
+46,precio,precio escrito como texto,"8,999",8999,arreglado
